@@ -1040,7 +1040,7 @@
 
     function orderCard(item) {
       /* The house signature gets its own bigger, richer card */
-      if (item.hero) {
+      if (item.hero || item.heroCard) {
         return '' +
           '<article class="order-item order-item--hero" data-cat="' + esc(item.cat) + '" data-reveal>' +
             '<div class="hero-item__media media media--4x3">' +
@@ -1048,12 +1048,12 @@
               '<img ' + imgAttrs(item.img, "(min-width: 981px) 50vw, 92vw", 800) + ' alt="' + esc(item.name) + ' — ' + esc(item.desc.slice(0, 60)) + '" loading="lazy" decoding="async" width="1052" height="787">' +
             "</div>" +
             '<div class="hero-item__body">' +
-              '<p class="hero-item__eyebrow">Our No. 1 &middot; Made to order</p>' +
+              '<p class="hero-item__eyebrow">' + (item.hero ? "Our No. 1" : "House Signature") + ' &middot; Made to order</p>' +
               '<h3 class="hero-item__title"><span class="gold-text">' + esc(item.name) + "</span>" +
                 ' <span class="dish__ar" lang="ar" dir="rtl">' + esc(item.ar) + "</span></h3>" +
               '<p class="hero-item__desc">' + esc(item.desc) + "</p>" + containsLine(item) +
               '<ul class="hero-item__facts" aria-label="Highlights">' +
-                "<li>Stretched by hand</li><li>Baked after you order</li><li>Homemade butter</li>" +
+                (item.facts || ["Stretched by hand", "Baked after you order", "Homemade butter"]).map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") +
               "</ul>" +
               '<div class="hero-item__foot">' +
                 '<span class="order-item__price hero-item__price">' + money(item.price) + "</span>" +
