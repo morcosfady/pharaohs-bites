@@ -469,3 +469,9 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 ### 20.4 Combos switched off (2026-10-21, owner request)
 - `data.js`: `COMBOS_ENABLED = false` removes the Combos tab and hides the six combos (Party Tray, Family Feast, Egyptian Breakfast, Meal for One, Sides Platter, Pick Any 3 Puddings) from the menu and the order page; individual dishes unchanged. `main.js` drops a saved basket line that holds a combo. Versions `data.js?v=118`, `main.js?v=143`.
 - Server: dashboard migration 0081 set the six combo products inactive, so `create-order` refuses them even from an old page. The combo picker code, `combo_slots` and the CSS are untouched. To bring combos back: flip `COMBOS_ENABLED` and set the products active on the dashboard Products page.
+
+## 21. Order page: bigger photos + section banners (2026-12-07, owner request)
+- Dish photos about 20% bigger on the order page: `pages.css` grid columns now 156px desktop / 132px tablet / 116px phone (was 132/112/96); big-photo dishes 196/172/146 (was 172/150/126).
+- `main.js` `renderOrderList`: a gold banner (`.order-sec`, big display-font title between two ✦) is inserted before each category when scrolling (The Main Table, Soups, Sweet, On the Side, Drinks; Combos stay off). The filter chips hide banners whose category has no visible dish.
+- Versions bumped in all pages: `pages.css?v=171`, `main.js?v=152`.
+- Tested locally at 412px phone width (no sideways scroll, banners render). Live check after GitHub Pages deploy: pending.
