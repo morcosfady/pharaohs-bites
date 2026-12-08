@@ -475,3 +475,9 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 - `main.js` `renderOrderList`: a gold banner (`.order-sec`, big display-font title between two ✦) is inserted before each category when scrolling (The Main Table, Soups, Sweet, On the Side, Drinks; Combos stay off). The filter chips hide banners whose category has no visible dish.
 - Versions bumped in all pages: `pages.css?v=171`, `main.js?v=152`.
 - Tested locally at 412px phone width (no sideways scroll, banners render). Live check after GitHub Pages deploy: pending.
+
+## 22. Big cards for Rolls + Stuffed Feteer, new photo (2026-12-07, owner request)
+- `data.js`: Pharaoh's Rolls and Feteer with Plant-Based Beef now `heroCard: true` (same big full-width card as plain Feteer Meshaltet) with their own `facts` chips. Rolls lost `bigPhoto`.
+- `main.js`: hero template also serves `heroCard` items; eyebrow says "House Signature · Made to order" (plain feteer keeps "Our No. 1"); facts come from `item.facts`.
+- New stuffed feteer photo (owner's boxed feteer with peppers and olives), cropped 4:3: `assets/img/menu-real/feteer-beef-veg.webp` + `w/feteer-beef-veg-{120,240,480,800}.webp`. Old `feteer-beef-mozzarella` photo is still used on `index.html` (line ~236) and `about.html` (timeline); swap there too if wanted.
+- Versions: `main.js?v=153`, `data.js?v=124` in all pages. Tested at 412px (3 big cards, no sideways scroll).
