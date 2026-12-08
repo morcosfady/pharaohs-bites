@@ -1023,7 +1023,22 @@
     if (!host) return;
     var filters = $("[data-order-filters]");
 
+    var lastCat = null;
     host.innerHTML = D.MENU.filter(function (i) { return !i.hidden; }).map(function (item) {
+      /* A big section banner each time the category changes, so scrolling shows where you are */
+      var banner = "";
+      if (item.cat !== lastCat) {
+        lastCat = item.cat;
+        var cat = D.CATEGORIES.filter(function (c) { return c.id === item.cat; })[0];
+        if (cat) banner = '<div class="order-sec" data-sec="' + esc(cat.id) + '" id="sec-' + esc(cat.id) + '">' +
+          '<span class="order-sec__orn" aria-hidden="true">&#10022;</span>' +
+          '<h2 class="order-sec__title">' + esc(cat.name) + "</h2>" +
+          '<span class="order-sec__orn" aria-hidden="true">&#10022;</span></div>';
+      }
+      return banner + orderCard(item);
+    }).join("");
+
+    function orderCard(item) {
       /* The house signature gets its own bigger, richer card */
       if (item.hero) {
         return '' +
@@ -1065,7 +1080,7 @@
             "</div>" +
           "</div>" +
         "</article>";
-    }).join("");
+    }
 
     if (filters) {
       filters.innerHTML =
@@ -1082,6 +1097,10 @@
         $$("[data-order-filter]", filters).forEach(function (c) { c.setAttribute("aria-pressed", String(c === chip)); });
         $$(".order-item", host).forEach(function (row) {
           row.hidden = cat !== "all" && (cat === "vegan" ? !row.hasAttribute("data-vegan") : row.getAttribute("data-cat") !== cat);
+        });
+        $$(".order-sec", host).forEach(function (sec) {
+          var id = sec.getAttribute("data-sec");
+          sec.hidden = !$$('.order-item[data-cat="' + id + '"]', host).some(function (r) { return !r.hidden; });
         });
       });
     }
