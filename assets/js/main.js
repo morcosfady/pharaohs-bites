@@ -705,16 +705,18 @@
     if (!box) { addToBasket(item.id, item.name, true); return; }
     var alt = menuItem(item.milkVariant);
     var extra = alt.price - item.price;
-    $("[data-addon-eyebrow]", box).textContent = "Your drink";
-    $("[data-addon-title]", box).textContent = "Which milk would you like?";
-    $("[data-addon-lead]", box).textContent = item.name + " is made with whole milk, or with almond milk" + (isVegan(alt) ? " (100% vegan)" : "") + ".";
+    /* item.choice (optional) reuses this prompt for any two-version dish, e.g. plain or with plant-based beef. */
+    var ch = item.choice || null;
+    $("[data-addon-eyebrow]", box).textContent = ch ? ch.eyebrow : "Your drink";
+    $("[data-addon-title]", box).textContent = ch ? ch.title : "Which milk would you like?";
+    $("[data-addon-lead]", box).textContent = ch ? ch.lead : item.name + " is made with whole milk, or with almond milk" + (isVegan(alt) ? " (100% vegan)" : "") + ".";
     var choice = function (it, label, note) {
       return '<button class="btn btn--sm milk-choice" type="button" data-milk="' + esc(it.id) + '" data-name="' + esc(it.name) + '">' +
         "<span>" + label + "</span><small>" + note + "</small></button>";
     };
     $("[data-addon-list]", box).innerHTML =
-      choice(item, "Whole milk", money(item.price)) +
-      choice(alt, "Almond milk" + (isVegan(alt) ? " " + veganBadge() : ""), money(alt.price) + (extra > 0 ? " (+" + money(extra) + ")" : ""));
+      choice(item, ch ? ch.a : "Whole milk", money(item.price)) +
+      choice(alt, ch ? ch.b : "Almond milk" + (isVegan(alt) ? " " + veganBadge() : ""), money(alt.price) + (extra > 0 ? " (+" + money(extra) + ")" : ""));
     $(".addon__actions", box).hidden = true;
     addonContinue = null;
     if (!box.classList.contains("is-open")) {
