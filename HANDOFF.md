@@ -481,3 +481,11 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 - `main.js`: hero template also serves `heroCard` items; eyebrow says "House Signature · Made to order" (plain feteer keeps "Our No. 1"); facts come from `item.facts`.
 - New stuffed feteer photo (owner's boxed feteer with peppers and olives), cropped 4:3: `assets/img/menu-real/feteer-beef-veg.webp` + `w/feteer-beef-veg-{120,240,480,800}.webp`. Old `feteer-beef-mozzarella` photo is still used on `index.html` (line ~236) and `about.html` (timeline); swap there too if wanted.
 - Versions: `main.js?v=153`, `data.js?v=124` in all pages. Tested at 412px (3 big cards, no sideways scroll).
+
+## 23. Grape Leaves (Wara2 3enab) + Stuffed Cabbage (Kromb) trays (2026-12-10, owner request, live)
+- New dishes in `data.js` (Main Table, after Koshary): `wara2-3enab` $45 and `kromb` $40 (listed), each with a hidden "with plant-based beef" version: `wara2-3enab-stuffed` $60, `kromb-stuffed` $55. All 2 kg trays, "feeds 8 to 10", `tcs: true`; beef versions list Soy.
+- Adding either dish opens the two-version prompt (reuses the milk prompt): `milkVariant` + new optional `choice: {eyebrow,title,lead,a,b}` in `openMilkChoice` (`main.js`). Shows "Classic (rice & herbs) $45" / "With plant-based beef $60 (+$15)".
+- Photos (owner's tray photos, cropped 4:3): `assets/img/menu-real/{wara2-3enab,kromb}.webp` + `w/…-{120,240,480,800}.webp`.
+- Database products added first (dashboard migration 0089, applied). Prices/costs: grape leaves $45/$60 (cost $18/$24), cabbage $40/$55 (cost $15/$21), taxable.
+- Versions: `data.js?v=125`, `main.js?v=154` in all 5 pages. Tested locally at 412px: both cards show, prompt works, basket gets the chosen slug, no JS errors.
+- Open: owner to confirm the plain versions are vegan (then tag "Vegan" + `products.vegan = true`) and the allergens of the plant-based beef (Soy assumed).
