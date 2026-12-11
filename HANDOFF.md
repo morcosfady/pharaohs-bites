@@ -489,3 +489,4 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 - Database products added first (dashboard migration 0089, applied). Prices/costs: grape leaves $45/$60 (cost $18/$24), cabbage $40/$55 (cost $15/$21), taxable.
 - Versions: `data.js?v=125`, `main.js?v=154` in all 5 pages. Tested locally at 412px: both cards show, prompt works, basket gets the chosen slug, no JS errors.
 - Open: owner to confirm the plain versions are vegan (then tag "Vegan" + `products.vegan = true`) and the allergens of the plant-based beef (Soy assumed).
+- 2026-12-10 20:35: Kromb now priced like grape leaves: `kromb` $40 → **$45**, `kromb-stuffed` $55 → **$60** (desc "($60)" updated). `data.js?v=126` in the 5 pages. Database updated too (dashboard migration 0090, applied live).
