@@ -86,23 +86,23 @@
       price: 45, milkVariant: "wara2-3enab-stuffed",
       choice: { eyebrow: "Your tray", title: "Which grape leaves would you like?", lead: "Classic rice and herbs, or with seasoned plant-based ground beef. Both are a full 2 kg tray.", a: "Classic (rice & herbs)", b: "With plant-based beef" },
       desc: "Tender vine leaves hand-rolled around Egyptian rice, fresh herbs and tomato, slow-simmered and finished with lemon. A full 2 kg tray, feeds 8 to 10. Also available with plant-based beef ($60).",
-      tags: ["Tray", "2 kg"], img: "assets/img/menu-real/wara2-3enab.webp" },
+      tags: ["Vegan", "Tray", "2 kg"], img: "assets/img/menu-real/wara2-3enab.webp" },
 
     { id: "wara2-3enab-stuffed", cat: "mains", hidden: true, allergens: ["Soy"], tcs: true, name: "Grape Leaves Tray with Plant-Based Beef", ar: "ورق عنب باللحمة",
       price: 60,
       desc: "Hand-rolled vine leaves filled with Egyptian rice, herbs and seasoned plant-based ground beef. A full 2 kg tray, feeds 8 to 10.",
-      tags: ["Plant-Based", "Tray", "2 kg"], img: "assets/img/menu-real/wara2-3enab.webp" },
+      tags: ["Vegan", "Plant-Based", "Tray", "2 kg"], img: "assets/img/menu-real/wara2-3enab.webp" },
 
     { id: "kromb", cat: "mains", allergens: [], tcs: true, name: "Stuffed Cabbage Tray (Kromb)", ar: "محشي كرنب",
       price: 45, milkVariant: "kromb-stuffed",
       choice: { eyebrow: "Your tray", title: "Which stuffed cabbage would you like?", lead: "Classic rice and herbs, or with seasoned plant-based ground beef. Both are a full 2 kg tray.", a: "Classic (rice & herbs)", b: "With plant-based beef" },
       desc: "Soft cabbage leaves rolled around herbed Egyptian rice and simmered in a light tomato broth. A full 2 kg tray, feeds 8 to 10. Also available with plant-based beef ($60).",
-      tags: ["Tray", "2 kg"], img: "assets/img/menu-real/kromb.webp" },
+      tags: ["Vegan", "Tray", "2 kg"], img: "assets/img/menu-real/kromb.webp" },
 
     { id: "kromb-stuffed", cat: "mains", hidden: true, allergens: ["Soy"], tcs: true, name: "Stuffed Cabbage Tray with Plant-Based Beef", ar: "محشي كرنب باللحمة",
       price: 60,
       desc: "Cabbage rolls filled with herbed Egyptian rice and seasoned plant-based ground beef, simmered in tomato broth. A full 2 kg tray, feeds 8 to 10.",
-      tags: ["Plant-Based", "Tray", "2 kg"], img: "assets/img/menu-real/kromb.webp" },
+      tags: ["Vegan", "Plant-Based", "Tray", "2 kg"], img: "assets/img/menu-real/kromb.webp" },
 
     /* Add-on only: never listed on the menu or order page. It is offered in a prompt after Koshary is
        added (suggestItems above) and the basket drops it if there is no Koshary (onlyWith). */
