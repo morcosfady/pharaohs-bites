@@ -1218,9 +1218,9 @@
   var WINDOWS = [
     { id: "d1", mode: "delivery", days: "weekday", label: "10:00 AM–11:00 AM", sub: "Morning",  hour: 10 },
     { id: "d2", mode: "delivery", days: "weekday", label: "8:00 PM–11:00 PM", sub: "Night",     hour: 20 },
-    { id: "p1", mode: "pickup",   days: "weekday", label: "2:00 PM–4:00 PM",  sub: "Afternoon", hour: 14 },
-    { id: "p2", mode: "pickup",   days: "weekday", label: "4:00 PM–6:00 PM",  sub: "Late afternoon", hour: 16 },
-    { id: "p3", mode: "pickup",   days: "weekday", label: "6:00 PM–8:00 PM",  sub: "Evening",   hour: 18 },
+    { id: "p1", mode: "pickup",   days: "weekday", label: "10:00 AM",  sub: "Morning",   hour: 10 },
+    { id: "p2", mode: "pickup",   days: "weekday", label: "3:00 PM",   sub: "Afternoon", hour: 15 },
+    { id: "p3", mode: "pickup",   days: "weekday", label: "8:00 PM",   sub: "Evening",   hour: 20 },
     { id: "w1", mode: "delivery", days: "weekend", label: "8:00 AM–11:00 AM", sub: "Morning",   hour: 8 },
     { id: "w2", mode: "delivery", days: "weekend", label: "11:00 AM–2:00 PM", sub: "Midday",    hour: 11 },
     { id: "w3", mode: "delivery", days: "weekend", label: "2:00 PM–5:00 PM",  sub: "Afternoon", hour: 14 },
