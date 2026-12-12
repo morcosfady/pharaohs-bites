@@ -494,3 +494,8 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 ## 23. Weekday pickup times changed (2026-12-12, owner request)
 - `main.js` WINDOWS: weekday pickup is now 3 fixed times: p1 10:00 AM, p2 3:00 PM, p3 8:00 PM (was 2-4, 4-6, 6-8 PM windows). Same ids, so saved baskets keep working. Delivery windows unchanged; weekend pickup still off.
 - Server (`create-order`) does not check window times, only the date, so no server change. `main.js?v=154` in all pages.
+
+## 24. Pickup address changed (2026-12-12, owner request)
+- `config.js` `pickupAddress` is now "18900 Dallas Pkwy, Dallas, TX 75287" (was the home address). Shown on the order page when Pickup is chosen. `config.js?v=118` in all pages. Commit b93c9d6.
+- **Still old on the server:** Supabase secret `KITCHEN_ADDRESS` (used in the paid-order screen and the customer receipt email for pickup orders). The secret prompt timed out with no answer; owner must set it to the new address (Supabase dashboard > Edge Functions > Secrets) or answer the prompt next time.
+- Delivery distance uses `KITCHEN_LAT` / `KITCHEN_LON` (the kitchen), untouched on purpose.
