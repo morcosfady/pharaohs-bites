@@ -499,3 +499,6 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 - `config.js` `pickupAddress` is now "18900 Dallas Pkwy, Dallas, TX 75287" (was the home address). Shown on the order page when Pickup is chosen. `config.js?v=118` in all pages. Commit b93c9d6.
 - **Still old on the server:** Supabase secret `KITCHEN_ADDRESS` (used in the paid-order screen and the customer receipt email for pickup orders). The secret prompt timed out with no answer; owner must set it to the new address (Supabase dashboard > Edge Functions > Secrets) or answer the prompt next time.
 - Delivery distance uses `KITCHEN_LAT` / `KITCHEN_LON` (the kitchen), untouched on purpose.
+
+## 25. Grape leaves + kromb marked vegan (2026-12-12, owner said they are vegan)
+- `data.js`: added the "Vegan" tag (green leaf badge, shows under the Vegan filter) to all 4 rows: `wara2-3enab`, `wara2-3enab-stuffed`, `kromb`, `kromb-stuffed` (the plant-based beef versions are vegan too). `data.js?v=127` in all pages.
