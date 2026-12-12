@@ -490,3 +490,7 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 - Versions: `data.js?v=125`, `main.js?v=154` in all 5 pages. Tested locally at 412px: both cards show, prompt works, basket gets the chosen slug, no JS errors.
 - Open: owner to confirm the plain versions are vegan (then tag "Vegan" + `products.vegan = true`) and the allergens of the plant-based beef (Soy assumed).
 - 2026-12-10 20:35: Kromb now priced like grape leaves: `kromb` $40 → **$45**, `kromb-stuffed` $55 → **$60** (desc "($60)" updated). `data.js?v=126` in the 5 pages. Database updated too (dashboard migration 0090, applied live).
+
+## 23. Weekday pickup times changed (2026-12-12, owner request)
+- `main.js` WINDOWS: weekday pickup is now 3 fixed times: p1 10:00 AM, p2 3:00 PM, p3 8:00 PM (was 2-4, 4-6, 6-8 PM windows). Same ids, so saved baskets keep working. Delivery windows unchanged; weekend pickup still off.
+- Server (`create-order`) does not check window times, only the date, so no server change. `main.js?v=154` in all pages.
