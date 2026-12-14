@@ -514,3 +514,8 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 ## 28. Pickup tips: website part ready on branch `pickup-tips` (2026-12-14, NOT live)
 - Branch `pickup-tips` (not merged): `main.js` shows the tip on pickup too (`tipActive` no longer checks pickup), pickup quote now sends the tip, labels switch to "Leave a tip for the kitchen 🙏" / "Tip" for pickup, WhatsApp text says Tip for pickup. `main.js?v=155`.
 - **Do not merge before** the finance repo's `create-order` and `delivery-quote` edge functions are redeployed with the new `_shared/tip.ts` (commit 564b33b); until then the server refuses pickup tips ("a driver tip is only for delivery orders") and tipped pickup checkouts would fail.
+
+## 29. "Grape Leaves" renamed to "Dolmas" (2026-12-14, owner request)
+- Website: `data.js` names now "Dolmas Tray (Wara2 3enab)" and "Dolmas Tray with Plant-Based Beef", choice title "Which dolmas would you like?"; home spotlight slide title + alt. `data.js?v=128`. Descriptions still say "vine leaves" (describes the dish). Arabic name unchanged (ورق عنب).
+- Finance dashboard: `products.name` for `wara2-3enab` and `wara2-3enab-stuffed` updated in Supabase (same names), so the dashboard, Telegram and receipts use Dolmas for new orders. Old orders keep the name they were saved with.
+- Note: branch `pickup-tips` was cut before this; when merging, keep `data.js?v=128` and bump `main.js`.
