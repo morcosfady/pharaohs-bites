@@ -82,13 +82,13 @@
       desc: "Egypt's favorite street food, made fresh at home. Layers of rice, lentils and macaroni topped with chickpeas, our rich tomato sauce, tangy garlic-vinegar sauce and golden crispy onions. 100% vegan. Half-size foil tray, feeds 6 to 8.",
       tags: ["Vegan", "Tray"], img: "assets/img/menu-real/koshary.webp" },
 
-    { id: "wara2-3enab", cat: "mains", allergens: [], tcs: true, name: "Grape Leaves Tray (Wara2 3enab)", ar: "ورق عنب",
+    { id: "wara2-3enab", cat: "mains", allergens: [], tcs: true, name: "Dolmas Tray (Wara2 3enab)", ar: "ورق عنب",
       price: 45, milkVariant: "wara2-3enab-stuffed",
-      choice: { eyebrow: "Your tray", title: "Which grape leaves would you like?", lead: "Classic rice and herbs, or with seasoned plant-based ground beef. Both are a full 2 kg tray.", a: "Classic (rice & herbs)", b: "With plant-based beef" },
+      choice: { eyebrow: "Your tray", title: "Which dolmas would you like?", lead: "Classic rice and herbs, or with seasoned plant-based ground beef. Both are a full 2 kg tray.", a: "Classic (rice & herbs)", b: "With plant-based beef" },
       desc: "Tender vine leaves hand-rolled around Egyptian rice, fresh herbs and tomato, slow-simmered and finished with lemon. A full 2 kg tray, feeds 8 to 10. Also available with plant-based beef ($60).",
       tags: ["Vegan", "Tray", "2 kg"], img: "assets/img/menu-real/wara2-3enab.webp" },
 
-    { id: "wara2-3enab-stuffed", cat: "mains", hidden: true, allergens: ["Soy"], tcs: true, name: "Grape Leaves Tray with Plant-Based Beef", ar: "ورق عنب باللحمة",
+    { id: "wara2-3enab-stuffed", cat: "mains", hidden: true, allergens: ["Soy"], tcs: true, name: "Dolmas Tray with Plant-Based Beef", ar: "ورق عنب باللحمة",
       price: 60,
       desc: "Hand-rolled vine leaves filled with Egyptian rice, herbs and seasoned plant-based ground beef. A full 2 kg tray, feeds 8 to 10.",
       tags: ["Vegan", "Plant-Based", "Tray", "2 kg"], img: "assets/img/menu-real/wara2-3enab.webp" },
