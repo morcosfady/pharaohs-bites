@@ -510,3 +510,7 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 ## 27. Home spotlight stuffed feteer photo (2026-12-14, owner request)
 - `index.html` spotlight slide 2 (Feteer with Plant-Based Beef) now uses the owner's boxed feteer photo: `assets/img/menu-real/w/feteer-beef-veg-tall-{480,800}.webp` (near-square crop, 800x810). Old `feteer-beef-mozzarella` photo is still on `about.html` (timeline + one section).
 - Same day: added a 7th spotlight slide, **Grape Leaves Tray (Wara2 3enab)** ($45, Vegan, 2 kg, photo `w/wara2-3enab-{480,800}.webp`), plus its dot; slide labels now "N of 7". Checked at 412px.
+
+## 28. Pickup tips: website part ready on branch `pickup-tips` (2026-12-14, NOT live)
+- Branch `pickup-tips` (not merged): `main.js` shows the tip on pickup too (`tipActive` no longer checks pickup), pickup quote now sends the tip, labels switch to "Leave a tip for the kitchen 🙏" / "Tip" for pickup, WhatsApp text says Tip for pickup. `main.js?v=155`.
+- **Do not merge before** the finance repo's `create-order` and `delivery-quote` edge functions are redeployed with the new `_shared/tip.ts` (commit 564b33b); until then the server refuses pickup tips ("a driver tip is only for delivery orders") and tipped pickup checkouts would fail.
