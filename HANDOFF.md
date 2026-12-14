@@ -502,3 +502,7 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 
 ## 25. Grape leaves + kromb marked vegan (2026-12-12, owner said they are vegan)
 - `data.js`: added the "Vegan" tag (green leaf badge, shows under the Vegan filter) to all 4 rows: `wara2-3enab`, `wara2-3enab-stuffed`, `kromb`, `kromb-stuffed` (the plant-based beef versions are vegan too). `data.js?v=127` in all pages.
+
+## 26. Home page dish list removed (2026-12-14, owner request)
+- `index.html` showcase ("Come hungry"): removed the 7-dish name/Arabic/price list (`ul.reel__list`). Video, text and Order Now button stay.
+- `motion.js` `initReel` now works without the list (video still lazy-loads and plays). `motion.js?v=13` in all pages. Checked at 412px: no errors, video loads, no sideways scroll.
