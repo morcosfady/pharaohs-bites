@@ -506,3 +506,6 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 ## 26. Home page dish list removed (2026-12-14, owner request)
 - `index.html` showcase ("Come hungry"): removed the 7-dish name/Arabic/price list (`ul.reel__list`). Video, text and Order Now button stay.
 - `motion.js` `initReel` now works without the list (video still lazy-loads and plays). `motion.js?v=13` in all pages. Checked at 412px: no errors, video loads, no sideways scroll.
+
+## 27. Home spotlight stuffed feteer photo (2026-12-14, owner request)
+- `index.html` spotlight slide 2 (Feteer with Plant-Based Beef) now uses the owner's boxed feteer photo: `assets/img/menu-real/w/feteer-beef-veg-tall-{480,800}.webp` (near-square crop, 800x810). Old `feteer-beef-mozzarella` photo is still on `about.html` (timeline + one section).
