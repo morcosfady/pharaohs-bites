@@ -509,3 +509,4 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 
 ## 27. Home spotlight stuffed feteer photo (2026-12-14, owner request)
 - `index.html` spotlight slide 2 (Feteer with Plant-Based Beef) now uses the owner's boxed feteer photo: `assets/img/menu-real/w/feteer-beef-veg-tall-{480,800}.webp` (near-square crop, 800x810). Old `feteer-beef-mozzarella` photo is still on `about.html` (timeline + one section).
+- Same day: added a 7th spotlight slide, **Grape Leaves Tray (Wara2 3enab)** ($45, Vegan, 2 kg, photo `w/wara2-3enab-{480,800}.webp`), plus its dot; slide labels now "N of 7". Checked at 412px.
