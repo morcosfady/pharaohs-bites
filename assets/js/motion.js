@@ -470,14 +470,14 @@
   function initReel() {
     var root = $("[data-reel]"); if (!root) return;
     var v = $("video", root), items = $$("[data-reel-item]", root), bar = $("[data-reel-bar]", root);
-    if (!v || !items.length) return;
+    if (!v) return; // the dish list was removed from the home page (Dec 14); the video still plays
     var SEG = 3.2, cur = -1;
     var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     function mark(i) { if (i === cur) return; cur = i; items.forEach(function (b, n) { b.classList.toggle("is-active", n === i); }); }
     function load() { var s = v.getAttribute("data-src"); if (s) { v.src = s; v.removeAttribute("data-src"); } }
     v.addEventListener("timeupdate", function () {
       if (!v.duration) return;
-      mark(Math.min(items.length - 1, Math.floor(v.currentTime / SEG)));
+      if (items.length) mark(Math.min(items.length - 1, Math.floor(v.currentTime / SEG)));
       if (bar) bar.style.transform = "scaleX(" + (v.currentTime / v.duration).toFixed(3) + ")";
     });
     items.forEach(function (b, n) {
