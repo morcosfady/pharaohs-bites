@@ -519,3 +519,7 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 - Website: `data.js` names now "Dolmas Tray (Wara2 3enab)" and "Dolmas Tray with Plant-Based Beef", choice title "Which dolmas would you like?"; home spotlight slide title + alt. `data.js?v=128`. Descriptions still say "vine leaves" (describes the dish). Arabic name unchanged (ورق عنب).
 - Finance dashboard: `products.name` for `wara2-3enab` and `wara2-3enab-stuffed` updated in Supabase (same names), so the dashboard, Telegram and receipts use Dolmas for new orders. Old orders keep the name they were saved with.
 - Note: branch `pickup-tips` was cut before this; when merging, keep `data.js?v=128` and bump `main.js`.
+
+## 30. Hero Instagram button (2026-12-14)
+- Hero "Explore Menu" button replaced with "Follow us on Instagram" (links to instagram.com/pharaohs.bites, new tab).
+- New `.btn--ig` style in pages.css: purple-led Instagram gradient, IG icon, glow, hover shift. pages.css now v=172.
