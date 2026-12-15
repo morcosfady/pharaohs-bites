@@ -1226,9 +1226,25 @@
     { id: "w3", mode: "delivery", days: "weekend", label: "2:00 PM–5:00 PM",  sub: "Afternoon", hour: 14 },
     { id: "w4", mode: "delivery", days: "weekend", label: "5:00 PM–8:00 PM",  sub: "Evening",   hour: 17 }
   ];
+  /* One-off days with their own times (replace the normal windows for that date).
+     A weekend day listed here with pickup windows is open for pickup; the server allows it too
+     (WEEKEND_PICKUP_DAYS in create-order). */
+  /* Saturday pickup needs the create-order deploy with WEEKEND_PICKUP_DAYS (repo commit 8782b30). Flip to true once it is live. */
+  var SAT19_PICKUP_LIVE = false;
+  var SPECIAL_DAYS = {
+    "2026-12-19": [
+      { id: "x1", mode: "delivery", label: "8:00 PM", sub: "Evening",   hour: 20 },
+      { id: "x2", mode: "pickup",   label: "1:00 PM", sub: "Afternoon", hour: 13 },
+      { id: "x3", mode: "pickup",   label: "2:00 PM", sub: "Afternoon", hour: 14 },
+      { id: "x4", mode: "pickup",   label: "6:00 PM", sub: "Evening",   hour: 18 },
+      { id: "x5", mode: "pickup",   label: "7:00 PM", sub: "Evening",   hour: 19 }
+    ].filter(function (w) { return SAT19_PICKUP_LIVE || w.mode !== "pickup"; })
+  };
   function isWeekend(ymd) { var d = parseYmd(ymd); return !!d && (d.getDay() === 0 || d.getDay() === 6); }
+  function hasPickup(ymd) { var sp = SPECIAL_DAYS[ymd]; return sp ? sp.some(function (w) { return w.mode === "pickup"; }) : !isWeekend(ymd); }
   /* The windows on offer for this mode on this date (none when pickup is chosen for a weekend day). */
   function windowsFor(mode, ymd) {
+    if (SPECIAL_DAYS[ymd]) return SPECIAL_DAYS[ymd].filter(function (w) { return w.mode === mode; });
     var kind = isWeekend(ymd) ? "weekend" : "weekday";
     return WINDOWS.filter(function (w) { return w.mode === mode && w.days === kind; });
   }
@@ -1254,8 +1270,11 @@
   function earliestDate() { var k = kitchenNow(); return new Date(k.y, k.m - 1, k.d + (k.h >= ORDER_CUTOFF_HOUR ? 2 : 1)); }
   /* Days the owner switched off in the dashboard (Kitchen Calendar). Filled in by initSchedule; the server checks again. */
   var closedDays = {};
-  function validDeliveryDate(v) { var d = parseYmd(v); return !!d && d.getTime() >= earliestDate().getTime() && !closedDays[v] && !(getFulfillment() === "pickup" && isWeekend(v)); }
-  function windowById(id) { return WINDOWS.filter(function (w) { return w.id === id; })[0] || null; }
+  function validDeliveryDate(v) { var d = parseYmd(v); return !!d && d.getTime() >= earliestDate().getTime() && !closedDays[v] && !(getFulfillment() === "pickup" && !hasPickup(v)); }
+  function windowById(id) {
+    var all = WINDOWS.slice(); Object.keys(SPECIAL_DAYS).forEach(function (k) { all = all.concat(SPECIAL_DAYS[k]); });
+    return all.filter(function (w) { return w.id === id; })[0] || null;
+  }
   function formatDeliveryDate(v, long) {
     var d = parseYmd(v);
     if (!d) return v || "";
@@ -1829,7 +1848,7 @@
       }).join("");
       radios = $$("input[name=requested_window]", winList);
       savedWinId = "";
-      var wt = $("[data-windows-title]", root); if (wt) wt.textContent = "Choose one " + (mode === "pickup" ? "pickup" : "delivery") + " window" + (isWeekend(fDate.value) ? " (weekend delivery times)" : "");
+      var wt = $("[data-windows-title]", root); if (wt) wt.textContent = "Choose one " + (mode === "pickup" ? "pickup" : "delivery") + " window" + (isWeekend(fDate.value) && !SPECIAL_DAYS[fDate.value] ? " (weekend delivery times)" : "");
     }
     renderWindows();
     rerenderSchedule = function () { renderWindows(); changed(); };
@@ -1843,7 +1862,7 @@
       for (var i = 0; i < offset; i++) html += '<span class="cal-blank"></span>';
       for (var day = 1; day <= days; day++) {
         var d = new Date(y, m, day), key = toYmd(d), off = d.getTime() < today0.getTime(), shut = !off && (d.getTime() < min.getTime() || !!closedDays[key]), sel = key === fDate.value;
-        if (!off && !shut && getFulfillment() === "pickup" && isWeekend(key)) { off = true; }
+        if (!off && !shut && getFulfillment() === "pickup" && !hasPickup(key)) { off = true; }
         html += '<button type="button" class="cal-day' + (off ? " is-off" : "") + (shut ? " is-closed" : "") + (sel ? " is-selected" : "") + (key === todayKey ? " is-today" : "") +
           '" data-date="' + key + '"' + (off ? " disabled" : "") + (shut ? ' aria-disabled="true" data-tip="Fully booked" title="Fully booked"' : "") + ' aria-label="' + formatDeliveryDate(key, true) + (off ? " (unavailable)" : shut ? " (fully booked)" : "") +
           '" aria-pressed="' + sel + '" tabindex="-1">' + day + "</button>";
@@ -1879,7 +1898,8 @@
       label.textContent = okDate ? formatDeliveryDate(fDate.value, true) : "Select a date";
       trigger.classList.toggle("is-set", okDate);
       winBox.hidden = !okDate;
-      var wkndNote = getFulfillment() === "pickup" ? " Pickup is available Monday to Friday; on Saturday and Sunday we deliver only." : " On Saturday and Sunday we deliver in four windows, from 8 AM to 8 PM.";
+      var wkndNote = getFulfillment() === "pickup" ? " Pickup is available Monday to Friday; on Saturday and Sunday we deliver only." : " On Saturday and Sunday we deliver in four windows, from 8 AM to 8 PM."
+        + (toYmd(earliestDate()) <= "2026-12-19" ? (SAT19_PICKUP_LIVE ? " Special hours on Saturday, Dec 19: pickup at 1, 2, 6 or 7 PM, delivery at 8 PM." : " Special hours on Saturday, Dec 19: delivery at 8 PM.") : "");
       note.textContent = "Earliest " + (getFulfillment() === "pickup" ? "pickup" : "delivery") + ": " + formatDeliveryDate(toYmd(earliestDate()), true) + ". Today and past dates are unavailable. Orders for tomorrow close at 10 PM." + wkndNote;
       if (!okDate) hint.textContent = "Pick a " + (getFulfillment() === "pickup" ? "pickup" : "delivery") + " date, from " + formatDeliveryDate(toYmd(earliestDate()), true) + " onward.";
       else if (!win) hint.textContent = "Now choose one " + (getFulfillment() === "pickup" ? "pickup" : "delivery") + " window.";
