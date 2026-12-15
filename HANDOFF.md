@@ -523,3 +523,4 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 ## 30. Hero Instagram button (2026-12-14)
 - Hero "Explore Menu" button replaced with "Follow us on Instagram" (links to instagram.com/pharaohs.bites, new tab).
 - New `.btn--ig` style in pages.css: purple-led Instagram gradient, IG icon, glow, hover shift. pages.css now v=172.
+- 2026-12-14 update: IG button made smaller; hero Order Now got `.btn--hero` (bigger, bold, pulsing gold glow, light sweep, nudging arrow; respects reduced motion). pages.css v=173.
