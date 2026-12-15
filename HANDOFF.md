@@ -524,3 +524,9 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 - Hero "Explore Menu" button replaced with "Follow us on Instagram" (links to instagram.com/pharaohs.bites, new tab).
 - New `.btn--ig` style in pages.css: purple-led Instagram gradient, IG icon, glow, hover shift. pages.css now v=172.
 - 2026-12-14 update: IG button made smaller; hero Order Now got `.btn--hero` (bigger, bold, pulsing gold glow, light sweep, nudging arrow; respects reduced motion). pages.css v=173.
+
+## 31. Special hours Sat Dec 19 (2026-12-15)
+- main.js: `SPECIAL_DAYS["2026-12-19"]` replaces that day's windows. Delivery 8:00 PM is LIVE. Pickup 1, 2, 6, 7 PM is coded but OFF (`SAT19_PICKUP_LIVE = false`) because the live create-order still refuses weekend pickup.
+- Server fix is committed in the finance repo (8782b30: WEEKEND_PICKUP_DAYS + removed leftover pickup-tip refusal) but NOT deployed: auto mode blocked the deploy, waiting on owner approval.
+- After deploy: set `SAT19_PICKUP_LIVE = true`, bump main.js `?v=`. main.js now v=156 (branch pickup-tips still uses 155; re-bump on merge).
+- After Dec 19: the entry can be removed (harmless if left).
