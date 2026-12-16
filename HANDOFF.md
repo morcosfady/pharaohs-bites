@@ -530,3 +530,4 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 - Server fix is committed in the finance repo (8782b30: WEEKEND_PICKUP_DAYS + removed leftover pickup-tip refusal) but NOT deployed: auto mode blocked the deploy, waiting on owner approval.
 - After deploy: set `SAT19_PICKUP_LIVE = true`, bump main.js `?v=`. main.js now v=156 (branch pickup-tips still uses 155; re-bump on merge).
 - After Dec 19: the entry can be removed (harmless if left).
+- 2026-12-15: Home dishes carousel on phone: slides 78% wide (more of next dish shows), round left/right arrows on the photo (next one nudges, hidden at the ends). pages.css v=174.
