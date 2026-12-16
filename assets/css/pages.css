@@ -2309,3 +2309,21 @@ html.has-promo .hero--food { min-height: calc(100svh - var(--promo-h, 0px)); }
 @media (prefers-reduced-motion: reduce) {
   .btn.btn--hero, .btn--hero::after, .btn--hero .btn__arrow { animation: none; }
 }
+
+/* Phone: show more of the next dish and put round arrows on the photo so people see there are more */
+@media (max-width: 560px) {
+  .spot-track .spotlight { flex-basis: 78%; }
+  .spot-track .spotlight:last-child { margin-right: 22%; }
+  .spot-arrow {
+    display: grid; top: 14rem; bottom: auto; transform: translateY(-50%);
+    width: 2.75rem; height: 2.75rem; font-size: 1.8rem; z-index: 3;
+    background: rgba(10, 10, 10, .62); border: 1px solid rgba(212, 175, 55, .55);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .45);
+  }
+  .spot-arrow--prev { left: .6rem; right: auto; }
+  .spot-arrow--next { right: calc(22% + .6rem); animation: spotNudge 1.6s ease-in-out infinite; }
+  .spot-arrow[disabled] { opacity: 0; pointer-events: none; }
+}
+@keyframes spotNudge { 0%, 100% { transform: translateY(-50%) translateX(0); } 50% { transform: translateY(-50%) translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .spot-arrow--next { animation: none; } }
