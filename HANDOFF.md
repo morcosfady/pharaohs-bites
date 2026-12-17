@@ -535,3 +535,4 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 ## 32. "Heard about us: Other" asks where (2026-12-16)
 - order.html: new field "Where did you hear about us?" (`data-heard-other`) shown only when Other is picked; required (heard_from stays empty until typed). Sent as "Other: <text>" inside the order notes, so Telegram shows "Heard about us: Other: Google". Website only, no server deploy needed.
 - main.js now v=157 (branch pickup-tips still uses 155; re-bump on merge).
+- 2026-12-17: owner asked to remove the example text, the "Where did you hear about us?" box is now empty (no placeholder).
