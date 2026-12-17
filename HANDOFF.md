@@ -531,3 +531,7 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 - After deploy: set `SAT19_PICKUP_LIVE = true`, bump main.js `?v=`. main.js now v=156 (branch pickup-tips still uses 155; re-bump on merge).
 - After Dec 19: the entry can be removed (harmless if left).
 - 2026-12-15: Home dishes carousel on phone: slides 78% wide (more of next dish shows), round left/right arrows on the photo (next one nudges, hidden at the ends). pages.css v=174.
+
+## 32. "Heard about us: Other" asks where (2026-12-16)
+- order.html: new field "Where did you hear about us?" (`data-heard-other`) shown only when Other is picked; required (heard_from stays empty until typed). Sent as "Other: <text>" inside the order notes, so Telegram shows "Heard about us: Other: Google". Website only, no server deploy needed.
+- main.js now v=157 (branch pickup-tips still uses 155; re-bump on merge).
