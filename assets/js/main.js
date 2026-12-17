@@ -1723,22 +1723,29 @@
   function scheduleQuote(ms) { clearTimeout(quoteTimer); quoteTimer = setTimeout(refreshQuote, ms || 500); }
 
   /* "How did you hear about us?": tap-to-choose chips. The hidden field heard_from carries the answer, and stays
-     empty (so checkout stays blocked) until a choice is made, and for "Friend or family" until a name is typed. */
+     empty (so checkout stays blocked) until a choice is made, for "Friend or family" until a name is typed,
+     and for "Other" until the customer types where they heard about us. */
   function initHeard(form) {
     var box = $("[data-heard]", form), hidden = form.elements.heard_from, who = $("[data-heard-who]", form), nameIn = $("[data-heard-name]", form);
+    var otherBox = $("[data-heard-other-box]", form), otherIn = $("[data-heard-other]", form);
     if (!box || !hidden) return;
     function sync() {
       var r = box.querySelector('input[name="heard_choice"]:checked'), choice = r ? r.value : "", friend = choice === "Friend or family";
+      var other = choice === "Other" && !!otherIn;
       who.hidden = !friend;
+      if (otherBox) otherBox.hidden = !other;
       var name = nameIn.value.trim().replace(/\s+/g, " ");
-      hidden.value = !choice ? "" : friend ? (name ? "Friend or family: " + name : "") : choice;
+      var where = otherIn ? otherIn.value.trim().replace(/\s+/g, " ") : "";
+      hidden.value = !choice ? "" : friend ? (name ? "Friend or family: " + name : "") : other ? (where ? "Other: " + where : "") : choice;
       hidden.dispatchEvent(new Event("input", { bubbles: true }));
     }
     box.addEventListener("change", function (e) {
       sync();
       if (e.target && e.target.value === "Friend or family") { try { nameIn.focus({ preventScroll: false }); } catch (x) {} }
+      if (e.target && e.target.value === "Other" && otherIn) { try { otherIn.focus({ preventScroll: false }); } catch (x) {} }
     });
     nameIn.addEventListener("input", function (e) { e.stopPropagation(); sync(); });
+    if (otherIn) otherIn.addEventListener("input", function (e) { e.stopPropagation(); sync(); });
   }
 
   function applyFulfillment() {
