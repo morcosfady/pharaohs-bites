@@ -542,3 +542,4 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 - Website: branch pickup-tips merged into main (labels "Leave a tip for the kitchen" / "Tip" for pickup) and branch deleted. `SAT19_PICKUP_LIVE = true` (Sat Dec 19 pickup 1, 2, 6, 7 PM; delivery 8 PM). main.js v=158.
 - Also live with this deploy: Telegram rice pudding toppings in Arabic.
 - Still open: should pickup tips count in profit and the Salary split (owner not asked yet answered).
+- 2026-12-18: tip box: "No tip" chip removed and emojis removed from both titles ("Leave a tip for the kitchen" / "Tip your driver"). Chips: 10%, 15% (default), 20%, Custom (Custom can still be $0). A saved "none" tip falls back to 15%. main.js v=159.
