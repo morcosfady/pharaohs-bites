@@ -1377,12 +1377,13 @@
     var show = tipActive();
     box.hidden = !show;
     var pickup = getFulfillment() === "pickup";
-    var leg = $(".tip__legend", box); if (leg) leg.textContent = pickup ? "Leave a tip for the kitchen 🙏" : "Tip your driver 🛵";
+    var leg = $(".tip__legend", box); if (leg) leg.textContent = pickup ? "Leave a tip for the kitchen" : "Tip your driver";
     var note = $(".tip__note", box); if (note) note.textContent = pickup ? "Optional. Thank you for supporting our family kitchen." : "100% of your tip goes to your driver.";
     var grp = $("[data-tip-chips]", box); if (grp) grp.setAttribute("aria-label", tipWord());
     var chips = $("[data-tip-chips]", box);
     if (chips && !chips.children.length) {
-      var opts = [{ v: "none", label: "No tip", sub: "" }].concat(tipPercents().map(function (p) { return { v: String(p), label: p + "%", sub: "" }; })).concat([{ v: "custom", label: "Custom", sub: "" }]);
+      /* no "No tip" chip (owner, Dec 18): a percent or Custom (Custom can still be $0) */
+      var opts = [].concat(tipPercents().map(function (p) { return { v: String(p), label: p + "%", sub: "" }; })).concat([{ v: "custom", label: "Custom", sub: "" }]);
       chips.innerHTML = opts.map(function (o, i) {
         return '<label class="tipchip"><input type="radio" name="tip" value="' + o.v + '" id="co-tip-' + i + '"><span class="tipchip__box"><b>' + esc(o.label) + '</b><small data-tip-sub="' + o.v + '"></small></span></label>';
       }).join("");
