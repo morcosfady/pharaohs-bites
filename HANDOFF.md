@@ -536,3 +536,9 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 - order.html: new field "Where did you hear about us?" (`data-heard-other`) shown only when Other is picked; required (heard_from stays empty until typed). Sent as "Other: <text>" inside the order notes, so Telegram shows "Heard about us: Other: Google". Website only, no server deploy needed.
 - main.js now v=157 (branch pickup-tips still uses 155; re-bump on merge).
 - 2026-12-17: owner asked to remove the example text, the "Where did you hear about us?" box is now empty (no placeholder).
+
+## 33. Pickup tips + Sat Dec 19 pickup LIVE (2026-12-18)
+- Owner approved the deploy ("always put things live when I ask"). create-order v120 and delivery-quote v47 deployed from finance repo commit 0535118 (stub that imports the pinned jsDelivr copy of the repo source; bundled at deploy, verify_jwt false). Smoke tests OK: empty POST -> "invalid checkout token"; pickup quote with 15% tip -> tip $3.75; delivery quote with address -> fee $5, 1.4 mi.
+- Website: branch pickup-tips merged into main (labels "Leave a tip for the kitchen" / "Tip" for pickup) and branch deleted. `SAT19_PICKUP_LIVE = true` (Sat Dec 19 pickup 1, 2, 6, 7 PM; delivery 8 PM). main.js v=158.
+- Also live with this deploy: Telegram rice pudding toppings in Arabic.
+- Still open: should pickup tips count in profit and the Salary split (owner not asked yet answered).
