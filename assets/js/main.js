@@ -1230,7 +1230,7 @@
      A weekend day listed here with pickup windows is open for pickup; the server allows it too
      (WEEKEND_PICKUP_DAYS in create-order). */
   /* Saturday pickup needs the create-order deploy with WEEKEND_PICKUP_DAYS (repo commit 8782b30). Flip to true once it is live. */
-  var SAT19_PICKUP_LIVE = false;
+  var SAT19_PICKUP_LIVE = true;
   var SPECIAL_DAYS = {
     "2026-12-19": [
       { id: "x1", mode: "delivery", label: "8:00 PM", sub: "Evening",   hour: 20 },
@@ -1329,7 +1329,7 @@
      phone / email has not used it before. "promo" in a quote reply says whether it counts. */
   var promoCode = "";
 
-  /* --- Driver tip (delivery only, before payment) --------------------------------
+  /* --- Tip (delivery and pickup since 2026-12-14, before payment) --------------------------------
      tip = { type: "none" | "percent" | "custom", percent: 10|15|20, cents: n }. Remembered in this browser only.
      Percent tips are a share of the food subtotal (before tax, before delivery). The server recomputes them. */
   function defaultTip() {
@@ -1355,14 +1355,15 @@
     if (tip.type === "custom") return Math.min(tip.cents, tipCapCents());
     return 0;
   }
-  function tipActive() { return getFulfillment() !== "pickup" && !freePromo() && lastSubtotal > 0; }
+  function tipActive() { return !freePromo() && lastSubtotal > 0; }
+  function tipWord() { return getFulfillment() === "pickup" ? "Tip" : "Driver tip"; }
   /* what the server receives */
   function tipRequest() {
     if (!tipActive() || tip.type === "none") return { type: "none" };
     if (tip.type === "percent") return { type: "percent", percent: tip.percent };
     return { type: "custom", amount_cents: Math.min(tip.cents, tipCapCents()) };
   }
-  function tipLabel() { return tip.type === "percent" ? "Driver tip (" + tip.percent + "%)" : "Driver tip"; }
+  function tipLabel() { return tip.type === "percent" ? tipWord() + " (" + tip.percent + "%)" : tipWord(); }
   function setTip(next, fromUser) {
     tip = cleanTip(next);
     Store.write("tip", tip);
@@ -1375,6 +1376,10 @@
     if (!box) return;
     var show = tipActive();
     box.hidden = !show;
+    var pickup = getFulfillment() === "pickup";
+    var leg = $(".tip__legend", box); if (leg) leg.textContent = pickup ? "Leave a tip for the kitchen 🙏" : "Tip your driver 🛵";
+    var note = $(".tip__note", box); if (note) note.textContent = pickup ? "Optional. Thank you for supporting our family kitchen." : "100% of your tip goes to your driver.";
+    var grp = $("[data-tip-chips]", box); if (grp) grp.setAttribute("aria-label", tipWord());
     var chips = $("[data-tip-chips]", box);
     if (chips && !chips.children.length) {
       var opts = [{ v: "none", label: "No tip", sub: "" }].concat(tipPercents().map(function (p) { return { v: String(p), label: p + "%", sub: "" }; })).concat([{ v: "custom", label: "Custom", sub: "" }]);
@@ -1538,7 +1543,7 @@
     if (trow) {
       var tc = p ? p.tip.cents : (tipActive() ? tipCents() : 0);
       trow.hidden = !(tc > 0);
-      if (tc > 0) { $("[data-tip-label]", trow).textContent = p && p.tip.percent ? "Driver tip (" + p.tip.percent + "%)" : tipLabel(); setLine($("[data-tip-value]", trow), usd(tc / 100)); }
+      if (tc > 0) { $("[data-tip-label]", trow).textContent = p && p.tip.percent ? tipWord() + " (" + p.tip.percent + "%)" : tipLabel(); setLine($("[data-tip-value]", trow), usd(tc / 100)); }
     }
     /* total */
     if (p) {
@@ -1559,10 +1564,10 @@
     var tipReq = tipRequest();
     var key, body;
     if (pickup) {
-      /* no address needed: the server prices the dishes, the tax and (never) a tip */
+      /* no address needed: the server prices the dishes, the tax and the tip */
       if (!quoteItems.length) { quote = { key: "", state: "idle", fee: 0, miles: 0, zone: -1, promo: null, pricing: null }; renderTotals(); return; }
-      key = ["pickup", JSON.stringify(quoteItems)].join("|");
-      body = { fulfillment: "pickup", items: quoteItems };
+      key = ["pickup", JSON.stringify(quoteItems), JSON.stringify(tipReq)].join("|");
+      body = { fulfillment: "pickup", items: quoteItems, tip: tipReq };
     } else {
       var ok = ["street", "city", "state", "zip"].every(function (k) { return FIELD_RULES[k].ok(cu[k] || ""); });
       if (!ok) { quote = { key: "", state: "idle", fee: 0, miles: 0, zone: -1, promo: null, pricing: null }; renderTotals(); return; }
@@ -2125,7 +2130,7 @@
       "🗓️ Delivery: *" + formatDeliveryDate(c.requested_date) + " · " + (win ? win.label : "") + "*",
       (order.customer && order.customer.fulfillment === "pickup") ? "🛍️ Pickup: *free*" : (order.deliveryFee != null ? "🚗 Delivery Fee: *" + money(order.deliveryFee) + "* 💵" : "🚗 Delivery Fee: _To be determined_ ⏳"),
       m ? "🏛️ Sales tax" + (m.tax_rate > 0 ? " (" + pctLabel(m.tax_rate) + ")" : "") + ": *" + money(m.tax_cents / 100) + "*" : "🏛️ Sales tax: _To be confirmed_ ⏳",
-      m && m.tip && m.tip.cents > 0 ? "🛵 Driver tip" + (m.tip.percent ? " (" + m.tip.percent + "%)" : "") + ": *" + money(m.tip.cents / 100) + "* 💚" : null,
+      m && m.tip && m.tip.cents > 0 ? ((order.customer && order.customer.fulfillment === "pickup") ? "🙏 Tip" : "🛵 Driver tip") + (m.tip.percent ? " (" + m.tip.percent + "%)" : "") + ": *" + money(m.tip.cents / 100) + "* 💚" : null,
       m ? "✅ *TOTAL:* *" + money(m.total_cents / 100) + "* 💰" : (order.deliveryFee != null ? "✅ *TOTAL (dishes + delivery):* *" + money(order.subtotal - (order.discount || 0) + order.deliveryFee) + "* 💰" : "✅ *FINAL TOTAL:* _To be confirmed_ 🔜")
     ].filter(function (x) { return x !== null; });
 
@@ -2154,7 +2159,7 @@
     out.push("", "*Items*");
     order.items.forEach(function (l) { out.push(l.qty + " x " + l.name + " - " + money(l.lineTotal)); });
     out.push("", "*Subtotal:* " + money(order.subtotal));
-    if (order.money) out.push("*Sales tax:* " + money(order.money.tax_cents / 100), order.money.tip && order.money.tip.cents > 0 ? "*Driver tip:* " + money(order.money.tip.cents / 100) : "", "*Total:* " + money(order.money.total_cents / 100));
+    if (order.money) out.push("*Sales tax:* " + money(order.money.tax_cents / 100), order.money.tip && order.money.tip.cents > 0 ? (c.fulfillment === "pickup" ? "*Tip:* " : "*Driver tip:* ") + money(order.money.tip.cents / 100) : "", "*Total:* " + money(order.money.total_cents / 100));
     else out.push("Delivery fee, tax and final total: to be confirmed");
     return out.filter(Boolean).join("\n");
   }
