@@ -2072,77 +2072,56 @@
     };
   }
 
-  /* The WhatsApp message. Delivery is confirmed by the kitchen from the
-     address, so only the subtotal is quoted here.
-
-     WhatsApp has no colours, so coloured circle emoji do that job; *text*
-     is bold and _text_ is italic once it lands in the chat. Every item is
-     listed in English and Arabic. */
-  var WA_RULE  = "━━━━━━━━━━━━━━━━━━━━";
-  var WA_THIN  = "┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈";
-  var WA_DOTS  = ["🟢", "🟡", "🔵", "🟣", "🟠", "🔴", "🟤", "⚪"];
-  function waSection(icon, title) {
-    return [WA_RULE, icon + " *" + title + "* " + icon, WA_RULE].join("\n");
+  /* The WhatsApp message: *text* is bold and _text_ italic in the chat. Every item in English and Arabic. */
+  var AR_TOPPINGS = { "Mixed nuts": "مكسرات", "Cinnamon": "قرفة" };
+  function arToppings(opts) {
+    var mm = /^Toppings:\s*(.+)$/.exec(String(opts || "").trim());
+    if (!mm) return "";
+    var parts = mm[1].split("+").map(function (x) { return AR_TOPPINGS[x.trim()]; });
+    return parts.every(Boolean) ? parts.join(" + ") : "";
   }
-
+  /* Same layout as the kitchen's Telegram alert (owner, Dec 18): no numbers in front of items,
+     only the quantity ("2 × Feteer Meshaltet – $50.00"), the Arabic name under each item. */
   function orderAsText(order) {
     var nl = "\n";
     var c = order.customer || {};
-    var address = c.fulfillment === "pickup" ? "PICKUP (no delivery)" : [c.street, c.apt, c.city + ", " + c.state + " " + c.zip].filter(Boolean).join(", ");
+    var pickup = c.fulfillment === "pickup";
     var count = order.items.reduce(function (n, l) { return n + l.qty; }, 0);
-
-    var head = ["🔔👑✨ *NEW PHARAOH’S BITES ORDER* ✨👑🔔"];
-    if (order.orderNumber) head.push("", "🔖 Order No: *" + order.orderNumber + "* 🆕");
-    head.push("🕒 Placed: " + formatRequested(order.placedAt) + " ⏰");
-
-    var cust = [waSection("👤", "CUSTOMER DETAILS  |  بيانات العميل"), "", "1️⃣ 🙋 *Name:* " + c.name];
-    if (c.phone) cust.push("2️⃣ 📱 *Phone:* " + c.phone);
-    cust.push("3️⃣ 🏠 *Address:* " + address);
-    if (c.instructions) cust.push("4️⃣ 📝 *Instructions:* _" + c.instructions + "_");
     var win = windowById(c.requested_window);
-    if (validDeliveryDate(c.requested_date) && win) {
-      var kind = c.fulfillment === "pickup" ? "Pickup" : "Delivery";
-      cust.push("5️⃣ 🗓️ *" + kind + " Date:* " + formatDeliveryDate(c.requested_date, true));
-      cust.push("6️⃣ ⏰ *" + kind + " Window:* " + win.label);
-    }
-    if (c.heard_from) cust.push("7️⃣ 📣 *Heard about us:* " + c.heard_from);
+    var m = order.money || null;   /* the server's final numbers (tax, tip, total) once the order is saved */
+    var RULE = "━━━━━━━━━━━━━━";
 
-    var items = order.items.map(function (l, i) {
-      var dot = WA_DOTS[i % WA_DOTS.length];
-      var rows = [
-        dot + " 🍽️ *" + (i + 1) + ". " + l.name + "*",
-        "‎     🇪🇬 " + l.ar,                       /* LRM keeps the Arabic line indented on the left */
-        "     🔢 Qty: *× " + l.qty + "*"
-      ];
-      if (l.options) rows.push("     ⚙️ Options: _" + l.options + "_");
-      rows.push(
-        "     💵 Unit: " + money(l.unitPrice),
-        "     🧾 Line Total: *" + money(l.lineTotal) + "* 💲"
-      );
-      return rows.join(nl);
+    var head = ["🔔 *NEW ORDER" + (order.orderNumber ? " " + order.orderNumber : "") + "*"];
+    if (validDeliveryDate(c.requested_date) && win) {
+      head.push("", "⏰ *" + (pickup ? "PICKUP ON" : "DELIVER ON") + "*",
+        "📅 *" + formatDeliveryDate(c.requested_date).toUpperCase() + "*",
+        "🕒 " + win.label);
+    }
+
+    var name = c.name || [c.first_name, c.last_name].filter(Boolean).join(" ");
+    var cust = ["👤 *CUSTOMER*", "🙋 *" + name + "*"];
+    if (c.phone) cust.push("📱 " + c.phone);
+    if (c.email) cust.push("✉️ " + c.email);
+    cust.push(pickup ? "🛍️ *PICKUP* (no delivery)" : "🏠 " + [c.street, c.apt, c.city + ", " + c.state + " " + c.zip].filter(Boolean).join(", "));
+    if (c.heard_from) cust.push("📝 _Heard about us: " + c.heard_from + "_");
+    if (c.instructions) cust.push("💬 _" + c.instructions + "_");
+
+    var items = ["🛒 *ITEMS*"];
+    order.items.forEach(function (l) {
+      items.push("🍽️ " + l.qty + " × " + l.name + (l.options ? " (" + l.options + ")" : "") + " – " + money(l.lineTotal));
+      if (l.ar) { var at = arToppings(l.options); items.push("🇪🇬 " + l.ar + (at ? " (" + at + ")" : "")); }
     });
 
-    var m = order.money || null;   /* the server's final numbers (tax, tip, total) once the order is saved */
-    var totals = [
-      waSection("💰", "ORDER SUMMARY  |  ملخص الطلب"), "",
-      "🧺 Dishes: *" + order.items.length + "*   🔢 Total Qty: *" + count + "*",
-      "🧮 Subtotal: *" + money(order.subtotal) + "* 💵",
-      order.discount ? "🏷️ Promo: *-" + money(order.discount) + "* 💚" : null,
-      "🗓️ Delivery: *" + formatDeliveryDate(c.requested_date) + " · " + (win ? win.label : "") + "*",
-      (order.customer && order.customer.fulfillment === "pickup") ? "🛍️ Pickup: *free*" : (order.deliveryFee != null ? "🚗 Delivery Fee: *" + money(order.deliveryFee) + "* 💵" : "🚗 Delivery Fee: _To be determined_ ⏳"),
-      m ? "🏛️ Sales tax" + (m.tax_rate > 0 ? " (" + pctLabel(m.tax_rate) + ")" : "") + ": *" + money(m.tax_cents / 100) + "*" : "🏛️ Sales tax: _To be confirmed_ ⏳",
-      m && m.tip && m.tip.cents > 0 ? ((order.customer && order.customer.fulfillment === "pickup") ? "🙏 Tip" : "🛵 Driver tip") + (m.tip.percent ? " (" + m.tip.percent + "%)" : "") + ": *" + money(m.tip.cents / 100) + "* 💚" : null,
-      m ? "✅ *TOTAL:* *" + money(m.total_cents / 100) + "* 💰" : (order.deliveryFee != null ? "✅ *TOTAL (dishes + delivery):* *" + money(order.subtotal - (order.discount || 0) + order.deliveryFee) + "* 💰" : "✅ *FINAL TOTAL:* _To be confirmed_ 🔜")
-    ].filter(function (x) { return x !== null; });
+    var totals = ["🧮 Dishes: " + money(order.subtotal)];
+    if (order.discount) totals.push("🏷️ Promo: -" + money(order.discount));
+    if (pickup) totals.push("🛍️ Pickup: free");
+    else if (order.deliveryFee != null) totals.push("🚗 Delivery" + (quote && quote.miles ? " (" + quote.miles + " mi)" : "") + ": " + money(order.deliveryFee));
+    else totals.push("🚗 Delivery: _to be confirmed_");
+    totals.push(m ? "🧾 Sales tax" + (m.tax_rate > 0 ? " (" + pctLabel(m.tax_rate) + ")" : "") + ": " + money(m.tax_cents / 100) : "🧾 Sales tax: _to be confirmed_");
+    if (m && m.tip && m.tip.cents > 0) totals.push((pickup ? "💚 Tip" : "🛵 Driver tip") + ": " + money(m.tip.cents / 100) + (m.tip.percent ? " (" + m.tip.percent + "%)" : ""));
+    totals.push(m ? "✅ *TOTAL: " + money(m.total_cents / 100) + "*" : (order.deliveryFee != null ? "✅ *TOTAL: " + money(order.subtotal - (order.discount || 0) + order.deliveryFee) + "*" : "✅ *TOTAL: to be confirmed*"));
 
-    return [
-      head.join(nl), "",
-      cust.join(nl), "",
-      waSection("🛒", "ORDER ITEMS  |  الأصناف"), "",
-      items.join(nl + WA_THIN + nl), "",
-      totals.join(nl), "",
-      WA_RULE
-    ].join(nl);
+    return [head.join(nl), RULE, cust.join(nl), RULE, items.join(nl), RULE, totals.join(nl), RULE, "📦 *Total items: " + count + "*"].join(nl + nl).replace(new RegExp(nl + nl + RULE + nl + nl, "g"), nl + RULE + nl);
   }
 
   /* Plain, short version used only when the full message would make an
