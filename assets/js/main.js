@@ -1201,6 +1201,11 @@
       var el = form.elements[k];
       c[k] = el ? el.value.trim() : "";
     });
+    /* Phone keyboards (Arabic ones especially) can slip invisible direction marks into a field; an email that
+       starts with U+200F looks right but cannot receive the receipt (Dec 19). Remove them, and all spaces from email. */
+    var INVIS = /[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g;
+    Object.keys(c).forEach(function (k) { if (typeof c[k] === "string") c[k] = c[k].replace(INVIS, "").trim(); });
+    c.email = c.email.replace(/\s+/g, "");
     /* Everything downstream (WhatsApp message, finance system) takes one name. */
     c.name = [c.first_name, c.last_name].filter(Boolean).join(" ");
     /* State is optional on the page; the server needs one, and we deliver in Texas, so a blank means TX. */
