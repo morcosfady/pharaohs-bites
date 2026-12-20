@@ -546,3 +546,6 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 
 ## 34. WhatsApp order message = Telegram layout (2026-12-18)
 - main.js `orderAsText`: rewritten to match the Telegram alert. Header "NEW ORDER <no>", PICKUP ON / DELIVER ON + date + time, CUSTOMER (name, phone, email, pickup or address, heard about us, notes), ITEMS as "🍽️ 2 × Name – $50.00" with "🇪🇬 Arabic" under it (rice pudding toppings in Arabic too), totals (dishes, promo, pickup/delivery with miles, tax, tip, TOTAL), "Total items". No numbers in front of items or fields. Compact fallback text unchanged. main.js v=160.
+
+## 35. Invisible marks stripped at checkout (2026-12-19)
+- main.js `readCustomer`: removes U+200B-200F, 202A-202E, 2060-2069, FEFF from every field, and spaces from email (an Arabic keyboard put U+200F in front of an email, so the receipt was not delivered). main.js v=161. Server fix in the finance repo handoff.
