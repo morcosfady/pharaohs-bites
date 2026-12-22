@@ -1243,7 +1243,12 @@
       { id: "x3", mode: "pickup",   label: "2:00 PM", sub: "Afternoon", hour: 14 },
       { id: "x4", mode: "pickup",   label: "6:00 PM", sub: "Evening",   hour: 18 },
       { id: "x5", mode: "pickup",   label: "7:00 PM", sub: "Evening",   hour: 19 }
-    ].filter(function (w) { return SAT19_PICKUP_LIVE || w.mode !== "pickup"; })
+    ].filter(function (w) { return SAT19_PICKUP_LIVE || w.mode !== "pickup"; }),
+    /* Pink promo-code days: the time is agreed in our Instagram DM, so the page asks for no window (hour 12 is a placeholder). */
+    "2026-12-24": [{ id: "ig24d", mode: "delivery", label: "Time arranged on Instagram", sub: "As agreed in our DM", hour: 12, igTime: true },
+                   { id: "ig24p", mode: "pickup",   label: "Time arranged on Instagram", sub: "As agreed in our DM", hour: 12, igTime: true }],
+    "2026-12-25": [{ id: "ig25d", mode: "delivery", label: "Time arranged on Instagram", sub: "As agreed in our DM", hour: 12, igTime: true },
+                   { id: "ig25p", mode: "pickup",   label: "Time arranged on Instagram", sub: "As agreed in our DM", hour: 12, igTime: true }]
   };
   function isWeekend(ymd) { var d = parseYmd(ymd); return !!d && (d.getDay() === 0 || d.getDay() === 6); }
   function hasPickup(ymd) { var sp = SPECIAL_DAYS[ymd]; return sp ? sp.some(function (w) { return w.mode === "pickup"; }) : !isWeekend(ymd); }
@@ -1278,7 +1283,11 @@
   /* Owner rule (2026-12-22): Thu Dec 24 + Fri Dec 25 are shown pink and cannot be booked online; customers DM us on Instagram instead. */
   var DM_ONLY_DAYS = { "2026-12-24": true, "2026-12-25": true };
   var DM_IG_URL = "https://www.instagram.com/pharaohs.bites/";
-  function validDeliveryDate(v) { var d = parseYmd(v); return !!d && d.getTime() >= earliestDate().getTime() && !closedDays[v] && !DM_ONLY_DAYS[v] && !(getFulfillment() === "pickup" && !hasPickup(v)); }
+  /* The code we send in Instagram DMs unlocks the pink days (owner rule 2026-12-22). Case, spaces and symbols are ignored. */
+  var DM_CODE = "merrychristmas";
+  function dmUnlocked() { try { return localStorage.getItem("nb:dmCode") === "1"; } catch (e) { return false; } }
+  function dmCodeOk(v) { return String(v || "").toLowerCase().replace(/[^a-z]/g, "") === DM_CODE; }
+  function validDeliveryDate(v) { var d = parseYmd(v); return !!d && d.getTime() >= earliestDate().getTime() && !(closedDays[v] && !(DM_ONLY_DAYS[v] && dmUnlocked())) && !(DM_ONLY_DAYS[v] && !dmUnlocked()) && !(getFulfillment() === "pickup" && !hasPickup(v)); }
   function windowById(id) {
     var all = WINDOWS.slice(); Object.keys(SPECIAL_DAYS).forEach(function (k) { all = all.concat(SPECIAL_DAYS[k]); });
     return all.filter(function (w) { return w.id === id; })[0] || null;
@@ -1862,7 +1871,8 @@
     function chosenWindow() { var r = radios.filter(function (x) { return x.checked; })[0]; return r ? windowById(r.value) : null; }
     function renderWindows() {
       var mode = getFulfillment();
-      var keep = chosenWindow() ? chosenWindow().id : savedWinId;
+      var igDay = DM_ONLY_DAYS[fDate.value];
+      var keep = igDay ? (windowsFor(mode, fDate.value)[0] || {}).id : chosenWindow() ? chosenWindow().id : savedWinId;
       winList.innerHTML = windowsFor(mode, fDate.value).map(function (w) {
         return '<label class="win"><input type="radio" name="requested_window" value="' + w.id + '"' + (w.id === keep ? " checked" : "") + '>' +
           '<span class="win__card"><b>' + w.label + '</b><small>' + w.sub + '</small></span></label>';
@@ -1886,7 +1896,7 @@
         if (dm) shut = false;
         if (!off && !shut && !dm && getFulfillment() === "pickup" && !hasPickup(key)) { off = true; }
         html += '<button type="button" class="cal-day' + (off ? " is-off" : "") + (shut ? " is-closed" : "") + (sel ? " is-selected" : "") + (key === todayKey ? " is-today" : "") + (dm ? " is-dm" : "") +
-          '" data-date="' + key + '"' + (off ? " disabled" : "") + (shut ? ' aria-disabled="true" data-tip="Fully booked" title="Fully booked"' : dm ? ' aria-disabled="true" data-tip="DM us on Instagram to order" title="DM us on Instagram to order"' : "") + ' aria-label="' + formatDeliveryDate(key, true) + (off ? " (unavailable)" : shut ? " (fully booked)" : dm ? " (DM us on Instagram to order)" : "") +
+          '" data-date="' + key + '"' + (off ? " disabled" : "") + (shut ? ' aria-disabled="true" data-tip="Fully booked" title="Fully booked"' : dm && !dmUnlocked() ? ' aria-disabled="true" data-tip="Promo code needed: DM us on Instagram" title="Promo code needed: DM us on Instagram"' : "") + ' aria-label="' + formatDeliveryDate(key, true) + (off ? " (unavailable)" : shut ? " (fully booked)" : dm && !dmUnlocked() ? " (promo code needed, DM us on Instagram)" : "") +
           '" aria-pressed="' + sel + '" tabindex="-1">' + day + "</button>";
       }
       grid.innerHTML = html;
@@ -1919,7 +1929,7 @@
       fAt.value = okDate && win ? fDate.value + "T" + pad2(win.hour) + ":00" : "";
       label.textContent = okDate ? formatDeliveryDate(fDate.value, true) : "Select a date";
       trigger.classList.toggle("is-set", okDate);
-      winBox.hidden = !okDate;
+      winBox.hidden = !okDate || !!DM_ONLY_DAYS[fDate.value];   /* pink days: time already agreed on Instagram */
       var wkndNote = getFulfillment() === "pickup" ? " Pickup is available Monday to Friday; on Saturday and Sunday we deliver only." : " On Saturday and Sunday we deliver in four windows, from 8 AM to 8 PM."
         + (toYmd(earliestDate()) <= "2026-12-19" ? (SAT19_PICKUP_LIVE ? " Special hours on Saturday, Dec 19: pickup at 1, 2, 6 or 7 PM, delivery at 8 PM." : " Special hours on Saturday, Dec 19: delivery at 8 PM.") : "");
       note.textContent = "Earliest " + (getFulfillment() === "pickup" ? "pickup" : "delivery") + ": " + formatDeliveryDate(toYmd(earliestDate()), true) + ". Today and past dates are unavailable. Orders for tomorrow close at 10 PM." + wkndNote;
@@ -1957,7 +1967,28 @@
     grid.addEventListener("click", function (e) {
       var b = e.target.closest(".cal-day");
       if (!b || b.disabled) return;
-      if (b.classList.contains("is-dm")) { note.innerHTML = ""; note.append(formatDeliveryDate(b.getAttribute("data-date"), true) + ": limited availability. Please "); var ig = document.createElement("a"); ig.href = DM_IG_URL; ig.target = "_blank"; ig.rel = "noopener"; ig.className = "cal-dm-link"; ig.textContent = "DM us on Instagram"; note.append(ig, " to order for this day."); return; }
+      if (b.classList.contains("is-dm") && !dmUnlocked()) {
+        var dayKey = b.getAttribute("data-date");
+        note.innerHTML = "";
+        var msg = document.createElement("span"); msg.textContent = formatDeliveryDate(dayKey, true) + ": limited availability. Enter the promo code to order for this day. No code? ";
+        var ig = document.createElement("a"); ig.href = DM_IG_URL; ig.target = "_blank"; ig.rel = "noopener"; ig.className = "cal-dm-link"; ig.textContent = "DM us on Instagram";
+        var row = document.createElement("span"); row.className = "cal-dm-code";
+        var inp = document.createElement("input"); inp.type = "text"; inp.placeholder = "Promo code"; inp.autocomplete = "off"; inp.setAttribute("aria-label", "Promo code for " + formatDeliveryDate(dayKey, true));
+        var go = document.createElement("button"); go.type = "button"; go.textContent = "Apply";
+        var err = document.createElement("span"); err.className = "cal-dm-err"; err.setAttribute("aria-live", "polite");
+        row.append(inp, go);
+        var tryCode = function () {
+          if (!dmCodeOk(inp.value)) { err.textContent = "That code is not right. DM us on Instagram to get it."; inp.focus(); return; }
+          try { localStorage.setItem("nb:dmCode", "1"); } catch (x) {}
+          fDate.value = dayKey; renderWindows(); renderCalendar(); closeCal(true); changed();
+          if (!chosenWindow()) winBox.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        };
+        go.addEventListener("click", tryCode);
+        inp.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); tryCode(); } });
+        note.append(msg, ig, ".", row, err);
+        inp.focus();
+        return;
+      }
       if (b.classList.contains("is-closed")) { note.textContent = formatDeliveryDate(b.getAttribute("data-date"), true) + " is fully booked. Please pick another day."; return; }
       fDate.value = b.getAttribute("data-date");
       renderWindows();
@@ -2205,6 +2236,7 @@
       /* the tip choice (the server recomputes the amount) and the total shown on the page: a different
          server total means something changed and the order is refused before it is saved */
       tip: tipRequest(),
+      day_code: DM_ONLY_DAYS[(order.customer.requested_date || "")] && dmUnlocked() ? DM_CODE : undefined,
       expected_total_cents: quote.state === "ok" && quote.pricing ? quote.pricing.total_cents : undefined,
       items: order.items.map(function (l) { return { slug: l.id, quantity: l.qty, options: l.options || "", choices: l.choices || undefined }; })
     };
