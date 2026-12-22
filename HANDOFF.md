@@ -549,3 +549,8 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 
 ## 35. Invisible marks stripped at checkout (2026-12-19)
 - main.js `readCustomer`: removes U+200B-200F, 202A-202E, 2060-2069, FEFF from every field, and spaces from email (an Arabic keyboard put U+200F in front of an email, so the receipt was not delivered). main.js v=161. Server fix in the finance repo handoff.
+
+## 36. Dec 24 + 25: pink "DM us on Instagram" days (2026-12-22)
+- Owner rule: Thu Dec 24 and Fri Dec 25 cannot be booked online (unsure of our schedule). main.js `DM_ONLY_DAYS` + `DM_IG_URL`: those days render pink (`.cal-day.is-dm`, pages.css), tooltip "DM us on Instagram to order", `validDeliveryDate` rejects them, and a click shows "<date>: limited availability. Please DM us on Instagram to order for this day." with a link to @pharaohs.bites. Works for pickup and delivery.
+- main.js v=162, pages.css v=175. LIVE (GitHub Pages). Tested locally: both days pink, click does not select a date, no JS errors.
+- Not done: create-order (server) still accepts these dates if someone bypasses the page. To reopen a day, remove it from `DM_ONLY_DAYS` and bump main.js ?v=.
