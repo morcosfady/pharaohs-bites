@@ -2327,3 +2327,18 @@ html.has-promo .hero--food { min-height: calc(100svh - var(--promo-h, 0px)); }
 }
 @keyframes spotNudge { 0%, 100% { transform: translateY(-50%) translateX(0); } 50% { transform: translateY(-50%) translateX(4px); } }
 @media (prefers-reduced-motion: reduce) { .spot-arrow--next { animation: none; } }
+
+/* Dec 24 + 25: pink "DM us on Instagram to order" days (not bookable online) */
+.cal-day.is-dm, .cal-day.is-dm:not(.is-selected) {
+  position: relative; cursor: pointer; color: #fff;
+  background: linear-gradient(135deg, #f472b6, #db2777); border-color: rgba(255, 182, 220, .75);
+}
+.cal-day.is-dm:hover, .cal-day.is-dm:focus-visible { background: linear-gradient(135deg, #f9a8d4, #ec4899); border-color: #ffd1e8; transform: none; outline: none; }
+.cal-day.is-dm::after {
+  content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  background: #1b1b1b; color: #fff; border: 1px solid rgba(244, 114, 182, .7); border-radius: 8px;
+  padding: .3rem .55rem; font-size: .72rem; line-height: 1.2; white-space: nowrap; z-index: 5;
+  opacity: 0; pointer-events: none; transition: opacity .15s var(--ease);
+}
+.cal-day.is-dm:hover::after, .cal-day.is-dm:focus-visible::after { opacity: 1; }
+.cal-dm-link { color: #f472b6; font-weight: 700; text-decoration: underline; }

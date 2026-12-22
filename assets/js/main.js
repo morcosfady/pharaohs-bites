@@ -1275,7 +1275,10 @@
   function earliestDate() { var k = kitchenNow(); return new Date(k.y, k.m - 1, k.d + (k.h >= ORDER_CUTOFF_HOUR ? 2 : 1)); }
   /* Days the owner switched off in the dashboard (Kitchen Calendar). Filled in by initSchedule; the server checks again. */
   var closedDays = {};
-  function validDeliveryDate(v) { var d = parseYmd(v); return !!d && d.getTime() >= earliestDate().getTime() && !closedDays[v] && !(getFulfillment() === "pickup" && !hasPickup(v)); }
+  /* Owner rule (2026-12-22): Thu Dec 24 + Fri Dec 25 are shown pink and cannot be booked online; customers DM us on Instagram instead. */
+  var DM_ONLY_DAYS = { "2026-12-24": true, "2026-12-25": true };
+  var DM_IG_URL = "https://www.instagram.com/pharaohs.bites/";
+  function validDeliveryDate(v) { var d = parseYmd(v); return !!d && d.getTime() >= earliestDate().getTime() && !closedDays[v] && !DM_ONLY_DAYS[v] && !(getFulfillment() === "pickup" && !hasPickup(v)); }
   function windowById(id) {
     var all = WINDOWS.slice(); Object.keys(SPECIAL_DAYS).forEach(function (k) { all = all.concat(SPECIAL_DAYS[k]); });
     return all.filter(function (w) { return w.id === id; })[0] || null;
@@ -1879,10 +1882,11 @@
       var today0 = kitchenToday();   /* days before today are greyed out; today (and tomorrow after the 10 PM cutoff) show red "Fully booked" */
       for (var i = 0; i < offset; i++) html += '<span class="cal-blank"></span>';
       for (var day = 1; day <= days; day++) {
-        var d = new Date(y, m, day), key = toYmd(d), off = d.getTime() < today0.getTime(), shut = !off && (d.getTime() < min.getTime() || !!closedDays[key]), sel = key === fDate.value;
-        if (!off && !shut && getFulfillment() === "pickup" && !hasPickup(key)) { off = true; }
-        html += '<button type="button" class="cal-day' + (off ? " is-off" : "") + (shut ? " is-closed" : "") + (sel ? " is-selected" : "") + (key === todayKey ? " is-today" : "") +
-          '" data-date="' + key + '"' + (off ? " disabled" : "") + (shut ? ' aria-disabled="true" data-tip="Fully booked" title="Fully booked"' : "") + ' aria-label="' + formatDeliveryDate(key, true) + (off ? " (unavailable)" : shut ? " (fully booked)" : "") +
+        var d = new Date(y, m, day), key = toYmd(d), off = d.getTime() < today0.getTime(), shut = !off && (d.getTime() < min.getTime() || !!closedDays[key]), sel = key === fDate.value, dm = !off && !!DM_ONLY_DAYS[key];
+        if (dm) shut = false;
+        if (!off && !shut && !dm && getFulfillment() === "pickup" && !hasPickup(key)) { off = true; }
+        html += '<button type="button" class="cal-day' + (off ? " is-off" : "") + (shut ? " is-closed" : "") + (sel ? " is-selected" : "") + (key === todayKey ? " is-today" : "") + (dm ? " is-dm" : "") +
+          '" data-date="' + key + '"' + (off ? " disabled" : "") + (shut ? ' aria-disabled="true" data-tip="Fully booked" title="Fully booked"' : dm ? ' aria-disabled="true" data-tip="DM us on Instagram to order" title="DM us on Instagram to order"' : "") + ' aria-label="' + formatDeliveryDate(key, true) + (off ? " (unavailable)" : shut ? " (fully booked)" : dm ? " (DM us on Instagram to order)" : "") +
           '" aria-pressed="' + sel + '" tabindex="-1">' + day + "</button>";
       }
       grid.innerHTML = html;
@@ -1953,6 +1957,7 @@
     grid.addEventListener("click", function (e) {
       var b = e.target.closest(".cal-day");
       if (!b || b.disabled) return;
+      if (b.classList.contains("is-dm")) { note.innerHTML = ""; note.append(formatDeliveryDate(b.getAttribute("data-date"), true) + ": limited availability. Please "); var ig = document.createElement("a"); ig.href = DM_IG_URL; ig.target = "_blank"; ig.rel = "noopener"; ig.className = "cal-dm-link"; ig.textContent = "DM us on Instagram"; note.append(ig, " to order for this day."); return; }
       if (b.classList.contains("is-closed")) { note.textContent = formatDeliveryDate(b.getAttribute("data-date"), true) + " is fully booked. Please pick another day."; return; }
       fDate.value = b.getAttribute("data-date");
       renderWindows();
