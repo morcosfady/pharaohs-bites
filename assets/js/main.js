@@ -1245,6 +1245,8 @@
       { id: "x5", mode: "pickup",   label: "7:00 PM", sub: "Evening",   hour: 19 }
     ].filter(function (w) { return SAT19_PICKUP_LIVE || w.mode !== "pickup"; }),
     /* Pink promo-code days: the time is agreed in our Instagram DM, so the page asks for no window (hour 12 is a placeholder). */
+    "2026-12-23": [{ id: "ig23d", mode: "delivery", label: "Time arranged on Instagram", sub: "As agreed in our DM", hour: 12, igTime: true },
+                   { id: "ig23p", mode: "pickup",   label: "Time arranged on Instagram", sub: "As agreed in our DM", hour: 12, igTime: true }],
     "2026-12-24": [{ id: "ig24d", mode: "delivery", label: "Time arranged on Instagram", sub: "As agreed in our DM", hour: 12, igTime: true },
                    { id: "ig24p", mode: "pickup",   label: "Time arranged on Instagram", sub: "As agreed in our DM", hour: 12, igTime: true }],
     "2026-12-25": [{ id: "ig25d", mode: "delivery", label: "Time arranged on Instagram", sub: "As agreed in our DM", hour: 12, igTime: true },
@@ -1285,7 +1287,7 @@
   /* Days the owner switched off in the dashboard (Kitchen Calendar). Filled in by initSchedule; the server checks again. */
   var closedDays = {};
   /* Owner rule (2026-12-22): Thu Dec 24 + Fri Dec 25 are shown pink and cannot be booked online; customers DM us on Instagram instead. */
-  var DM_ONLY_DAYS = { "2026-12-24": true, "2026-12-25": true, "2026-12-26": true, "2026-12-27": true };
+  var DM_ONLY_DAYS = { "2026-12-23": true, "2026-12-24": true, "2026-12-25": true, "2026-12-26": true, "2026-12-27": true };
   var DM_IG_URL = "https://www.instagram.com/pharaohs.bites/";
   /* The code we send in Instagram DMs unlocks the pink days (owner rule 2026-12-22). Case, spaces and symbols are ignored. */
   var DM_CODE = "merrychristmas";
