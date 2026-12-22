@@ -1248,7 +1248,11 @@
     "2026-12-24": [{ id: "ig24d", mode: "delivery", label: "Time arranged on Instagram", sub: "As agreed in our DM", hour: 12, igTime: true },
                    { id: "ig24p", mode: "pickup",   label: "Time arranged on Instagram", sub: "As agreed in our DM", hour: 12, igTime: true }],
     "2026-12-25": [{ id: "ig25d", mode: "delivery", label: "Time arranged on Instagram", sub: "As agreed in our DM", hour: 12, igTime: true },
-                   { id: "ig25p", mode: "pickup",   label: "Time arranged on Instagram", sub: "As agreed in our DM", hour: 12, igTime: true }]
+                   { id: "ig25p", mode: "pickup",   label: "Time arranged on Instagram", sub: "As agreed in our DM", hour: 12, igTime: true }],
+    "2026-12-26": [{ id: "ig26d", mode: "delivery", label: "Time arranged on Instagram", sub: "As agreed in our DM", hour: 12, igTime: true },
+                   { id: "ig26p", mode: "pickup",   label: "Time arranged on Instagram", sub: "As agreed in our DM", hour: 12, igTime: true }],
+    "2026-12-27": [{ id: "ig27d", mode: "delivery", label: "Time arranged on Instagram", sub: "As agreed in our DM", hour: 12, igTime: true },
+                   { id: "ig27p", mode: "pickup",   label: "Time arranged on Instagram", sub: "As agreed in our DM", hour: 12, igTime: true }]
   };
   function isWeekend(ymd) { var d = parseYmd(ymd); return !!d && (d.getDay() === 0 || d.getDay() === 6); }
   function hasPickup(ymd) { var sp = SPECIAL_DAYS[ymd]; return sp ? sp.some(function (w) { return w.mode === "pickup"; }) : !isWeekend(ymd); }
@@ -1281,7 +1285,7 @@
   /* Days the owner switched off in the dashboard (Kitchen Calendar). Filled in by initSchedule; the server checks again. */
   var closedDays = {};
   /* Owner rule (2026-12-22): Thu Dec 24 + Fri Dec 25 are shown pink and cannot be booked online; customers DM us on Instagram instead. */
-  var DM_ONLY_DAYS = { "2026-12-24": true, "2026-12-25": true };
+  var DM_ONLY_DAYS = { "2026-12-24": true, "2026-12-25": true, "2026-12-26": true, "2026-12-27": true };
   var DM_IG_URL = "https://www.instagram.com/pharaohs.bites/";
   /* The code we send in Instagram DMs unlocks the pink days (owner rule 2026-12-22). Case, spaces and symbols are ignored. */
   var DM_CODE = "merrychristmas";
