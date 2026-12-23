@@ -576,3 +576,6 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 - Order-page rows cut the description at 96 characters: keep "meatless" inside the first 96. Website Arabic names no longer say "with meat"; the kitchen's Arabic (Telegram, dashboard) is unchanged.
 - Legal check (not legal advice): Texas SB 664, which required such a term next to the name, was struck down by a federal court on Jan 28, 2026; the general rule against misleading labels still applies.
 - data.js v=129. LIVE; 5 pages checked at 400px.
+
+## 39. Royal blue days: "passcode" (2026-12-23)
+- Owner: the code that opens the blue days is called **passcode**; "promo code" now only means the discount box. Changed in the calendar note, input, tooltip, error, the ready WhatsApp message, and the server refusal text in create-order. The code itself and the days are unchanged. main.js v=170. LIVE.
