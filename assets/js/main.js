@@ -1856,23 +1856,22 @@
     var customer = readCustomer();
     var hasItems = subtotal > 0;
     var detailsOk = customerComplete(customer);
-    var scheduleOk = scheduleComplete(customer);
     var number = C.orderWhatsappNumber || C.whatsappNumber;
 
     var ready = !!(hasItems && detailsOk && number);
     checkout.classList.toggle("is-disabled", !ready);
     checkout.setAttribute("aria-disabled", ready ? "false" : "true");
-    if (ready && missingShown) { missingShown = false; showCheckoutError(""); }
 
     syncPayBar();
     var note = $("[data-basket-note]");
     if (note) {
       var min = C.minimumOrder || 0;
-      if (!hasItems) note.textContent = "Add a dish and fill in your details to continue.";
-      else if (!detailsFilled(customer)) note.textContent = "Almost there. " + firstProblem(customer).msg;
-      else if (!scheduleOk) note.textContent = "Pick a delivery date and one time window to continue.";
+      var gaps = missingList(customer), low = min > 0 && subtotal < min, blocked = !hasItems || gaps.length > 0 || low;
+      note.classList.toggle("is-missing", blocked);   /* red while the button is grey */
+      if (!hasItems) note.textContent = "Your order is empty. Add a dish to continue.";
+      else if (gaps.length) note.textContent = "Still needed: " + gaps.join(", ") + ".";
       else if (min > 0 && subtotal < min) note.textContent = "Minimum order is " + money(min) + ". Add " + money(min - subtotal) + " more to continue.";
-      else note.textContent = C.financeCheckoutEndpoint ? "Next you pay securely by card. Your receipt is emailed after payment. Delivery (by distance) and Texas sales tax are in your total above." : "We save your order right away and email your receipt. Delivery (by distance) and Texas sales tax are in your total above.";
+      else note.textContent = C.financeCheckoutEndpoint ? "Next: secure card payment. Your receipt comes by email." : "We save your order right away and email your receipt. Delivery (by distance) and Texas sales tax are in your total above.";
     }
   }
 
@@ -2362,7 +2361,6 @@
   }
 
   /* Tapping the button while something is missing: say exactly what, and jump to it. */
-  var missingShown = false;
   var FIELD_LABELS = { first_name: "first name", last_name: "last name", phone: "phone number", email: "email", street: "street address", city: "city", state: "state", zip: "ZIP code", heard_from: "how you heard about us" };
   /* which part of "How did you hear about us?" still needs an answer */
   function heardGap(form) {
@@ -2373,31 +2371,34 @@
     el.addEventListener("input", function () { el.removeAttribute("aria-invalid"); }, { once: true });
     return el;
   }
+  /* Everything still needed, in page order, in plain words. Empty = ready to pay. */
+  function missingList(cust) {
+    cust = cust || {};
+    var word = cust.fulfillment === "pickup" ? "pickup" : "delivery", out = [];
+    Object.keys(FIELD_RULES).forEach(function (k) {
+      if (cust.fulfillment === "pickup" && ADDRESS_KEYS[k]) return;
+      var v = cust[k] || "";
+      if (k !== "heard_from" && !FIELD_RULES[k].ok(v)) out.push((v ? "a valid " : "") + (FIELD_LABELS[k] || k));
+    });
+    if (!validDeliveryDate(cust.requested_date)) out.push(word + " date");
+    else if (!windowById(cust.requested_window)) out.push(word + " time");
+    if (!FIELD_RULES.heard_from.ok(cust.heard_from || "")) out.push(FIELD_LABELS.heard_from);
+    return out;
+  }
   function reportMissing() {
     var form = $("[data-checkout-form]");
     var cust = readCustomer() || {};
-    var missing = [], first = null;
+    var first = null;
     Object.keys(FIELD_RULES).forEach(function (k) {
       if (cust.fulfillment === "pickup" && ADDRESS_KEYS[k]) return;
-      if (!FIELD_RULES[k].ok(cust[k] || "")) {
-        missing.push(FIELD_LABELS[k] || k);
-        var el = form && (k === "heard_from" ? heardGap(form) : form.elements[k]);
-        if (el) { if (!first) first = el; el.dispatchEvent(new Event("focusout", { bubbles: true })); }
-      }
+      if (FIELD_RULES[k].ok(cust[k] || "")) return;
+      var el = form && (k === "heard_from" ? heardGap(form) : form.elements[k]);
+      if (el) { if (!first) first = el; el.dispatchEvent(new Event("focusout", { bubbles: true })); }
     });
-    if (!validDeliveryDate(cust.requested_date)) {
-      missing.push((cust.fulfillment === "pickup" ? "pickup" : "delivery") + " date");
-      if (!first) first = $("[data-date-trigger]");
-    } else if (!windowById(cust.requested_window)) {
-      missing.push((cust.fulfillment === "pickup" ? "pickup" : "delivery") + " time window");
-      if (!first) first = $("[data-schedule]");
-    }
-    var msg = "Please complete: " + missing.join(", ") + ".";
-    var box = $("[data-checkout-error]"), text = $("[data-checkout-error-text]"), retry = $("[data-checkout-retry]");
-    if (text) text.textContent = msg;
-    if (retry) retry.hidden = true;
-    if (box) box.hidden = false;
-    missingShown = true;
+    if (!first && !validDeliveryDate(cust.requested_date)) first = $("[data-date-trigger]");
+    else if (!first && !windowById(cust.requested_window)) first = $("[data-schedule]");
+    /* the full list is always on the page, in red above the button (updateCheckoutState) */
+    var msg = "Please complete: " + missingList(cust).join(", ") + ".";
     toast(msg);
     if (first) {
       try { first.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {}

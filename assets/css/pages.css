@@ -2439,3 +2439,7 @@ html.has-promo .hero--food { min-height: calc(100svh - var(--promo-h, 0px)); }
   html.has-paybar .toast-stack { bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
 }
 @media (max-width: 980px) and (prefers-reduced-motion: reduce) { .paybar:not([hidden]) { animation: none; } }
+
+/* What is still missing, in red right above the grey pay button */
+.basket__foot .form-note.is-missing { display: block; margin: .7rem 0 0; font-size: .8rem; line-height: 1.4; color: #ff7a6e; }
+.basket__foot .form-note.is-missing + .btn--place { margin-top: .5rem; }

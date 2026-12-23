@@ -22,8 +22,8 @@
 <script>/* reserve the promo bar space before first paint (main.js builds the bar; closing it hides it for 7 days) */try{var _t=Number(localStorage.getItem("pb_promo_closed"));if(!(_t&&Date.now()-_t<6048e5))document.documentElement.classList.add("has-promo")}catch(e){document.documentElement.classList.add("has-promo")}try{if(window.matchMedia("(prefers-reduced-motion: no-preference)").matches){var _h=document.documentElement;_h.classList.add("motion");setTimeout(function(){if(!_h.classList.contains("motion-ready"))_h.classList.remove("motion")},6000)}}catch(e){}</script>
 <link rel="preload" href="assets/fonts/cormorant-garamond-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/jost-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/main.css?v=66">
-<link rel="stylesheet" href="assets/css/pages.css?v=179">
+<link rel="stylesheet" href="assets/css/main.css?v=67">
+<link rel="stylesheet" href="assets/css/pages.css?v=180">
 <link rel="stylesheet" href="assets/css/pharaonic.css?v=62">
 <script type="application/ld+json">
 {
@@ -264,6 +264,7 @@
             <summary>Allergens &amp; food info</summary>
             <div class="foodinfo__body" data-foodinfo-body></div>
           </details>
+          <p class="form-note center mt-2" data-basket-note role="status">Add a dish and fill in your details to continue.</p>
           <button class="btn btn--place btn--block mt-3" type="button" data-checkout aria-disabled="true">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 7h12l-1 13H7L6 7Z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 7a3 3 0 0 1 6 0"/></svg>
             <span data-checkout-label>Place Order &amp; Pay</span>
@@ -272,7 +273,6 @@
             <p data-checkout-error-text>We could not save your order.</p>
             <button class="btn btn--sm mt-2" type="button" data-checkout-retry>Try again</button>
           </div>
-          <p class="form-note center mt-2" data-basket-note>Add a dish and fill in your details to continue.</p>
           </div>
         </aside>
 
@@ -405,7 +405,7 @@
 
 <script src="assets/js/config.js?v=118"></script>
 <script src="assets/js/data.js?v=128"></script>
-<script src="assets/js/main.js?v=168" defer></script>
+<script src="assets/js/main.js?v=169" defer></script>
 <script src="assets/js/motion.js?v=13" defer></script>
 </body>
 </html>

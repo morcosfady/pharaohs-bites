@@ -950,7 +950,7 @@ img.is-loaded { animation: imgIn .9s var(--ease-out) both; }
 .field input:focus, .field select:focus, .field textarea:focus {
   outline: none;
   border-color: var(--gold);
-  background: rgba(255, 255, 255, .06);
+  background-color: rgba(255, 255, 255, .06);   /* not the shorthand: it would wipe the select arrow */
   box-shadow: 0 0 0 3px rgba(212, 175, 55, .12);
 }
 .field input[aria-invalid="true"], .field select[aria-invalid="true"], .field textarea[aria-invalid="true"] {
