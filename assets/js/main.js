@@ -1947,7 +1947,7 @@
         if (dm) shut = false;
         if (!off && !shut && !dm && getFulfillment() === "pickup" && !hasPickup(key)) { off = true; }
         html += '<button type="button" class="cal-day' + (off ? " is-off" : "") + (shut ? " is-closed" : "") + (sel ? " is-selected" : "") + (key === todayKey ? " is-today" : "") + (dm ? " is-dm" : "") +
-          '" data-date="' + key + '"' + (off ? " disabled" : "") + (shut ? ' aria-disabled="true" data-tip="Fully booked" title="Fully booked"' : dm && !dmUnlocked() ? ' aria-disabled="true" data-tip="Promo code needed: Instagram or WhatsApp" title="Promo code needed: Instagram or WhatsApp"' : "") + ' aria-label="' + formatDeliveryDate(key, true) + (off ? " (unavailable)" : shut ? " (fully booked)" : dm && !dmUnlocked() ? " (promo code needed, message us on Instagram or WhatsApp)" : "") +
+          '" data-date="' + key + '"' + (off ? " disabled" : "") + (shut ? ' aria-disabled="true" data-tip="Fully booked" title="Fully booked"' : dm && !dmUnlocked() ? ' aria-disabled="true" data-tip="Passcode needed: Instagram or WhatsApp" title="Passcode needed: Instagram or WhatsApp"' : "") + ' aria-label="' + formatDeliveryDate(key, true) + (off ? " (unavailable)" : shut ? " (fully booked)" : dm && !dmUnlocked() ? " (passcode needed, message us on Instagram or WhatsApp)" : "") +
           '" aria-pressed="' + sel + '" tabindex="-1">' + day + "</button>";
       }
       grid.innerHTML = html;
@@ -2021,17 +2021,17 @@
       if (b.classList.contains("is-dm") && !dmUnlocked()) {
         var dayKey = b.getAttribute("data-date");
         note.innerHTML = "";
-        var msg = document.createElement("span"); msg.className = "cal-dm-msg"; msg.textContent = formatDeliveryDate(dayKey, true) + ": limited availability. Enter the promo code to order for this day. No code? DM us on ";
+        var msg = document.createElement("span"); msg.className = "cal-dm-msg"; msg.textContent = formatDeliveryDate(dayKey, true) + ": limited availability. Enter the passcode to order for this day. No passcode? DM us on ";
         var ig = document.createElement("a"); ig.href = DM_IG_URL; ig.target = "_blank"; ig.rel = "noopener"; ig.className = "cal-dm-link cal-dm-link--ig"; ig.textContent = "Instagram";
         var wa = document.createElement("a"); wa.target = "_blank"; wa.rel = "noopener"; wa.className = "cal-dm-link cal-dm-link--wa"; wa.textContent = "WhatsApp";
-        wa.href = "https://wa.me/" + (C.whatsappNumber || "17879684078") + "?text=" + encodeURIComponent("Hi Pharaoh's Bites, I'd like to order for " + formatDeliveryDate(dayKey, true) + ". Can I get the promo code?");
+        wa.href = "https://wa.me/" + (C.whatsappNumber || "17879684078") + "?text=" + encodeURIComponent("Hi Pharaoh's Bites, I'd like to order for " + formatDeliveryDate(dayKey, true) + ". Can I get the passcode?");
         var row = document.createElement("span"); row.className = "cal-dm-code";
-        var inp = document.createElement("input"); inp.type = "text"; inp.placeholder = "Promo code"; inp.autocomplete = "off"; inp.setAttribute("aria-label", "Promo code for " + formatDeliveryDate(dayKey, true));
+        var inp = document.createElement("input"); inp.type = "text"; inp.placeholder = "Passcode"; inp.autocomplete = "off"; inp.setAttribute("aria-label", "Passcode for " + formatDeliveryDate(dayKey, true));
         var go = document.createElement("button"); go.type = "button"; go.textContent = "Apply";
         var err = document.createElement("span"); err.className = "cal-dm-err"; err.setAttribute("aria-live", "polite");
         row.append(inp, go);
         var tryCode = function () {
-          if (!dmCodeOk(inp.value)) { err.textContent = "That code is not right. Message us on Instagram or WhatsApp to get it."; inp.focus(); return; }
+          if (!dmCodeOk(inp.value)) { err.textContent = "That passcode is not right. Message us on Instagram or WhatsApp to get it."; inp.focus(); return; }
           try { localStorage.setItem("nb:dmCode", "1"); } catch (x) {}
           fDate.value = dayKey; renderWindows(); renderCalendar(); closeCal(true); changed();
           if (!chosenWindow()) winBox.scrollIntoView({ block: "nearest", behavior: "smooth" });
