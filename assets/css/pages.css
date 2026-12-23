@@ -2342,6 +2342,7 @@ html.has-promo .hero--food { min-height: calc(100svh - var(--promo-h, 0px)); }
 }
 .cal-day.is-dm:hover::after, .cal-day.is-dm:focus-visible::after { opacity: 1; }
 .cal-dm-link { color: #f472b6; font-weight: 700; text-decoration: underline; }
+.cal-dm-link--wa { color: #25d366; }
 .cal-dm-code { display: flex; gap: .5rem; margin-top: .6rem; }
 .cal-dm-code input { flex: 1; min-width: 0; padding: .55rem .8rem; border-radius: 12px; border: 1px solid rgba(244, 114, 182, .6); background: rgba(0, 0, 0, .35); color: #fff; font: inherit; font-size: 16px; }
 .cal-dm-code button { padding: .55rem 1.1rem; border-radius: 12px; border: 0; font-weight: 700; color: #fff; background: linear-gradient(135deg, #f472b6, #db2777); cursor: pointer; }
