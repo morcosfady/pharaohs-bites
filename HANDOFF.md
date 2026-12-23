@@ -497,7 +497,7 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 
 ## 24. Pickup address changed (2026-12-12, owner request)
 - `config.js` `pickupAddress` is now "18900 Dallas Pkwy, Dallas, TX 75287" (was the home address). Shown on the order page when Pickup is chosen. `config.js?v=118` in all pages. Commit b93c9d6.
-- **Still old on the server:** Supabase secret `KITCHEN_ADDRESS` (used in the paid-order screen and the customer receipt email for pickup orders). The secret prompt timed out with no answer; owner must set it to the new address (Supabase dashboard > Edge Functions > Secrets) or answer the prompt next time.
+- Server side fixed 2026-12-23: receipt email and paid screen now use `supabase/functions/_shared/pickup.ts` in the finance repo (the old `KITCHEN_ADDRESS` secret is unused). Change both places together.
 - Delivery distance uses `KITCHEN_LAT` / `KITCHEN_LON` (the kitchen), untouched on purpose.
 
 ## 25. Grape leaves + kromb marked vegan (2026-12-12, owner said they are vegan)
