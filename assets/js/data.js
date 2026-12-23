@@ -14,7 +14,7 @@
      img      PLACEHOLDER photography. Swap these for the real photos.
      suggestItems  optional list of dish ids offered in the add-on prompt instead of a whole category.
      milkVariant  id of the almond-milk version; adding this drink asks "whole or almond milk?" first.
-              With choice: {eyebrow,title,lead,a,b} the same prompt offers any two versions (e.g. plain / with plant-based beef).
+              With choice: {eyebrow,title,lead,a,b} the same prompt offers any two versions (e.g. plain / with meatless filling).
      veganOption  true -> listed in the Vegan tab (its almond version is vegan).
      hidden   true -> not listed on the menu or order page (add-on only).
      onlyWith dish id this add-on needs in the basket; it is removed when that dish is, and at most one per dish.
@@ -48,34 +48,34 @@
       tags: ["House Special", "Vegetarian"], img: "assets/img/menu-real/feteer-meshaltet-wide.jpg" },
 
     { id: "pharaohs-rolls", cat: "mains", allergens: ["Milk", "Eggs", "Wheat", "Soy"], tcs: true, signature: true, name: "Pharaoh's Rolls (2 for $30)", ar: "رول الفراعنة",
-      price: 30, special: true, featured: true, heroCard: true, facts: ["2 rolls for $30", "Baked after you order", "Plant-based beef"],
-      desc: "Two golden, flaky feteer rolls stuffed with seasoned plant-based ground beef, mixed vegetables and melted mozzarella, baked until the top turns crisp and bubbly. 2 rolls for $30.",
-      tags: ["House Special", "Plant-Based", "2 for $30"], img: "assets/img/menu-real/pharaohs-rolls-full.webp" },
+      price: 30, special: true, featured: true, heroCard: true, facts: ["2 rolls for $30", "Baked after you order", "Melted mozzarella"],
+      desc: "Two golden, flaky feteer rolls stuffed with our seasoned meatless filling, mixed vegetables and melted mozzarella, baked until the top turns crisp and bubbly. 2 rolls for $30.",
+      tags: ["House Special", "2 for $30"], img: "assets/img/menu-real/pharaohs-rolls-full.webp" },
 
-    { id: "feteer-beef", cat: "mains", allergens: ["Milk", "Eggs", "Wheat", "Soy"], tcs: true, signature: true, name: "Feteer with Plant-Based Beef & Mozzarella", ar: "فطير محشي لحمة",
-      price: 35, special: true, featured: true, heroCard: true, facts: ["Stretched by hand", "Baked after you order", "Plant-based beef"],
-      desc: "The same hand-stretched layers, stuffed with seasoned plant-based ground beef, melted mozzarella and a mix of vegetables — green pepper, olives and onions — then sealed and returned to the oven.",
-      tags: ["House Special", "Plant-Based"], img: "assets/img/menu-real/feteer-beef-veg.webp" },
+    { id: "feteer-beef", cat: "mains", allergens: ["Milk", "Eggs", "Wheat", "Soy"], tcs: true, signature: true, name: "Stuffed Feteer with Mozzarella & Vegetables", ar: "فطير محشي بالموتزاريلا والخضار",
+      price: 35, special: true, featured: true, heroCard: true, facts: ["Stretched by hand", "Baked after you order", "Melted mozzarella"],
+      desc: "The same hand-stretched layers, stuffed with our seasoned meatless filling, melted mozzarella and a mix of vegetables — green pepper, olives and onions — then sealed and returned to the oven.",
+      tags: ["House Special"], img: "assets/img/menu-real/feteer-beef-veg.webp" },
 
     { id: "macarona-bechamel", cat: "mains", allergens: ["Milk", "Wheat", "Soy"], tcs: true, signature: true, name: "Macarona Béchamel Tray", ar: "صينية مكرونة بشاميل",
       price: 35, featured: true,
-      desc: "Tender penne layered with savory plant-based beef and creamy béchamel, baked until golden and served in hearty squares. Comes in a half-size foil tray.",
-      tags: ["Plant-Based", "Tray"], img: "assets/img/menu-real/macarona-bechamel.webp" },
+      desc: "Tender penne layered with a savory meatless filling and creamy béchamel, baked until golden and served in hearty squares. Comes in a half-size foil tray.",
+      tags: ["Tray"], img: "assets/img/menu-real/macarona-bechamel.webp" },
 
-    { id: "goulash-beef", cat: "mains", allergens: ["Milk", "Wheat", "Soy"], tcs: true, signature: true, name: "Goulash Tray with Plant-Based Beef", ar: "صينية جلاش باللحمة",
+    { id: "goulash-beef", cat: "mains", allergens: ["Milk", "Wheat", "Soy"], tcs: true, signature: true, name: "Savory Goulash Tray", ar: "صينية جلاش حادق",
       price: 35,
-      desc: "Crisp, golden layers of Egyptian goulash filled with seasoned plant-based ground beef, green peppers, onions, and olives. Cut into squares and served in a half-size foil tray.",
-      tags: ["Plant-Based", "Tray"], img: "assets/img/menu-real/goulash-beef.webp?v=2" },
+      desc: "Crisp, golden layers of Egyptian goulash filled with a seasoned meatless mix, green peppers, onions, and olives. Cut into squares and served in a half-size foil tray.",
+      tags: ["Tray"], img: "assets/img/menu-real/goulash-beef.webp?v=2" },
 
-    { id: "kofta-tray", cat: "mains", allergens: ["Wheat", "Soy"], tcs: true, name: "Plant-Based Kofta Tray with Salsa & Rice", ar: "صينية كفتة بالصلصة والأرز",
+    { id: "kofta-tray", cat: "mains", allergens: ["Wheat", "Soy"], tcs: true, name: "Egyptian Meatless Kofta Tray with Salsa & Rice", ar: "صينية كفتة نباتية بالصلصة والأرز",
       price: 40,
-      desc: "Seasoned plant-based kofta baked in a rich Egyptian tomato salsa and served in a half-size foil tray, with a separate tray of Egyptian rice with toasted vermicelli.",
-      tags: ["Vegan", "Plant-Based", "Tray"], img: "assets/img/menu-real/kofta-tray.webp" },
+      desc: "Our seasoned meatless kofta baked in a rich Egyptian tomato salsa and served in a half-size foil tray, with a separate tray of Egyptian rice with toasted vermicelli.",
+      tags: ["Vegan", "Tray"], img: "assets/img/menu-real/kofta-tray.webp" },
 
-    { id: "meatballs-spaghetti", cat: "mains", allergens: ["Wheat", "Soy"], tcs: true, name: "Plant-Based Meatballs & Spaghetti", ar: "كرات لحم نباتية بالمكرونة",
+    { id: "meatballs-spaghetti", cat: "mains", allergens: ["Wheat", "Soy"], tcs: true, name: "Spaghetti with Meatless Meatballs", ar: "مكرونة بكرات نباتية",
       price: 30,
-      desc: "Tender spaghetti tossed in a rich tomato sauce and topped with seasoned plant-based meatballs. Served in a half-size foil tray.",
-      tags: ["Vegan", "Plant-Based"], img: "assets/img/menu-real/meatballs-spaghetti.webp" },
+      desc: "Tender spaghetti tossed in a rich tomato sauce and topped with seasoned meatless meatballs. Served in a half-size foil tray.",
+      tags: ["Vegan"], img: "assets/img/menu-real/meatballs-spaghetti.webp" },
 
     { id: "koshary", cat: "mains", allergens: ["Wheat"], tcs: true, name: "Koshary Tray", ar: "كشري",
       price: 25, suggestItems: ["koshary-sauce"],
@@ -84,25 +84,25 @@
 
     { id: "wara2-3enab", cat: "mains", allergens: [], tcs: true, name: "Dolmas Tray (Wara2 3enab)", ar: "ورق عنب",
       price: 45, milkVariant: "wara2-3enab-stuffed",
-      choice: { eyebrow: "Your tray", title: "Which dolmas would you like?", lead: "Classic rice and herbs, or with seasoned plant-based ground beef. Both are a full 2 kg tray.", a: "Classic (rice & herbs)", b: "With plant-based beef" },
-      desc: "Tender vine leaves hand-rolled around Egyptian rice, fresh herbs and tomato, slow-simmered and finished with lemon. A full 2 kg tray, feeds 8 to 10. Also available with plant-based beef ($60).",
+      choice: { eyebrow: "Your tray", title: "Which dolmas would you like?", lead: "Classic rice and herbs, or with our savory meatless filling. Both are a full 2 kg tray.", a: "Classic (rice & herbs)", b: "With savory meatless filling" },
+      desc: "Tender vine leaves hand-rolled around Egyptian rice, fresh herbs and tomato, slow-simmered and finished with lemon. A full 2 kg tray, feeds 8 to 10. Also available with a savory meatless filling ($60).",
       tags: ["Vegan", "Tray", "2 kg"], img: "assets/img/menu-real/wara2-3enab.webp" },
 
-    { id: "wara2-3enab-stuffed", cat: "mains", hidden: true, allergens: ["Soy"], tcs: true, name: "Dolmas Tray with Plant-Based Beef", ar: "ورق عنب باللحمة",
+    { id: "wara2-3enab-stuffed", cat: "mains", hidden: true, allergens: ["Soy"], tcs: true, name: "Dolmas Tray with Savory Meatless Filling", ar: "ورق عنب بالخلطة النباتية",
       price: 60,
-      desc: "Hand-rolled vine leaves filled with Egyptian rice, herbs and seasoned plant-based ground beef. A full 2 kg tray, feeds 8 to 10.",
-      tags: ["Vegan", "Plant-Based", "Tray", "2 kg"], img: "assets/img/menu-real/wara2-3enab.webp" },
+      desc: "Hand-rolled vine leaves filled with Egyptian rice, herbs and our seasoned meatless filling. A full 2 kg tray, feeds 8 to 10.",
+      tags: ["Vegan", "Tray", "2 kg"], img: "assets/img/menu-real/wara2-3enab.webp" },
 
     { id: "kromb", cat: "mains", allergens: [], tcs: true, name: "Stuffed Cabbage Tray (Kromb)", ar: "محشي كرنب",
       price: 45, milkVariant: "kromb-stuffed",
-      choice: { eyebrow: "Your tray", title: "Which stuffed cabbage would you like?", lead: "Classic rice and herbs, or with seasoned plant-based ground beef. Both are a full 2 kg tray.", a: "Classic (rice & herbs)", b: "With plant-based beef" },
-      desc: "Soft cabbage leaves rolled around herbed Egyptian rice and simmered in a light tomato broth. A full 2 kg tray, feeds 8 to 10. Also available with plant-based beef ($60).",
+      choice: { eyebrow: "Your tray", title: "Which stuffed cabbage would you like?", lead: "Classic rice and herbs, or with our savory meatless filling. Both are a full 2 kg tray.", a: "Classic (rice & herbs)", b: "With savory meatless filling" },
+      desc: "Soft cabbage leaves rolled around herbed Egyptian rice and simmered in a light tomato broth. A full 2 kg tray, feeds 8 to 10. Also available with a savory meatless filling ($60).",
       tags: ["Vegan", "Tray", "2 kg"], img: "assets/img/menu-real/kromb.webp" },
 
-    { id: "kromb-stuffed", cat: "mains", hidden: true, allergens: ["Soy"], tcs: true, name: "Stuffed Cabbage Tray with Plant-Based Beef", ar: "محشي كرنب باللحمة",
+    { id: "kromb-stuffed", cat: "mains", hidden: true, allergens: ["Soy"], tcs: true, name: "Stuffed Cabbage Tray with Savory Meatless Filling", ar: "محشي كرنب بالخلطة النباتية",
       price: 60,
-      desc: "Cabbage rolls filled with herbed Egyptian rice and seasoned plant-based ground beef, simmered in tomato broth. A full 2 kg tray, feeds 8 to 10.",
-      tags: ["Vegan", "Plant-Based", "Tray", "2 kg"], img: "assets/img/menu-real/kromb.webp" },
+      desc: "Cabbage rolls filled with herbed Egyptian rice and our seasoned meatless filling, simmered in tomato broth. A full 2 kg tray, feeds 8 to 10.",
+      tags: ["Vegan", "Tray", "2 kg"], img: "assets/img/menu-real/kromb.webp" },
 
     /* Add-on only: never listed on the menu or order page. It is offered in a prompt after Koshary is
        added (suggestItems above) and the basket drops it if there is no Koshary (onlyWith). */
