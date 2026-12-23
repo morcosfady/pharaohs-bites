@@ -1976,8 +1976,8 @@
       if (b.classList.contains("is-dm") && !dmUnlocked()) {
         var dayKey = b.getAttribute("data-date");
         note.innerHTML = "";
-        var msg = document.createElement("span"); msg.textContent = formatDeliveryDate(dayKey, true) + ": limited availability. Enter the promo code to order for this day. No code? ";
-        var ig = document.createElement("a"); ig.href = DM_IG_URL; ig.target = "_blank"; ig.rel = "noopener"; ig.className = "cal-dm-link"; ig.textContent = "DM us on Instagram";
+        var msg = document.createElement("span"); msg.className = "cal-dm-msg"; msg.textContent = formatDeliveryDate(dayKey, true) + ": limited availability. Enter the promo code to order for this day. No code? DM us on ";
+        var ig = document.createElement("a"); ig.href = DM_IG_URL; ig.target = "_blank"; ig.rel = "noopener"; ig.className = "cal-dm-link cal-dm-link--ig"; ig.textContent = "Instagram";
         var wa = document.createElement("a"); wa.target = "_blank"; wa.rel = "noopener"; wa.className = "cal-dm-link cal-dm-link--wa"; wa.textContent = "WhatsApp";
         wa.href = "https://wa.me/" + (C.whatsappNumber || "17879684078") + "?text=" + encodeURIComponent("Hi Pharaoh's Bites, I'd like to order for " + formatDeliveryDate(dayKey, true) + ". Can I get the promo code?");
         var row = document.createElement("span"); row.className = "cal-dm-code";

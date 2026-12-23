@@ -2328,22 +2328,24 @@ html.has-promo .hero--food { min-height: calc(100svh - var(--promo-h, 0px)); }
 @keyframes spotNudge { 0%, 100% { transform: translateY(-50%) translateX(0); } 50% { transform: translateY(-50%) translateX(4px); } }
 @media (prefers-reduced-motion: reduce) { .spot-arrow--next { animation: none; } }
 
-/* Dec 24 + 25: pink "DM us on Instagram to order" days (not bookable online) */
+/* Promo-code days ("DM us on Instagram or WhatsApp"): royal blue since 2026-12-22, pink before */
 .cal-day.is-dm, .cal-day.is-dm:not(.is-selected) {
   position: relative; cursor: pointer; color: #fff;
-  background: linear-gradient(135deg, #f472b6, #db2777); border-color: rgba(255, 182, 220, .75);
+  background: linear-gradient(135deg, #60a5fa, #1d4ed8); border-color: #93c5fd;
 }
-.cal-day.is-dm:hover, .cal-day.is-dm:focus-visible { background: linear-gradient(135deg, #f9a8d4, #ec4899); border-color: #ffd1e8; transform: none; outline: none; }
+.cal-day.is-dm:hover, .cal-day.is-dm:focus-visible { background: linear-gradient(135deg, #93c5fd, #2563eb); border-color: #dbeafe; transform: none; outline: none; }
 .cal-day.is-dm::after {
   content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
-  background: #1b1b1b; color: #fff; border: 1px solid rgba(244, 114, 182, .7); border-radius: 8px;
+  background: #1b1b1b; color: #fff; border: 1px solid rgba(96, 165, 250, .8); border-radius: 8px;
   padding: .3rem .55rem; font-size: .72rem; line-height: 1.2; white-space: nowrap; z-index: 5;
   opacity: 0; pointer-events: none; transition: opacity .15s var(--ease);
 }
 .cal-day.is-dm:hover::after, .cal-day.is-dm:focus-visible::after { opacity: 1; }
-.cal-dm-link { color: #f472b6; font-weight: 700; text-decoration: underline; }
+.cal-dm-msg { color: #efe6d2; }
+.cal-dm-link { color: #93c5fd; font-weight: 700; text-decoration: underline; }
+.cal-dm-link--ig { color: #cf6bf5; } /* Instagram purple, lightened to read on black */
 .cal-dm-link--wa { color: #25d366; }
 .cal-dm-code { display: flex; gap: .5rem; margin-top: .6rem; }
-.cal-dm-code input { flex: 1; min-width: 0; padding: .55rem .8rem; border-radius: 12px; border: 1px solid rgba(244, 114, 182, .6); background: rgba(0, 0, 0, .35); color: #fff; font: inherit; font-size: 16px; }
-.cal-dm-code button { padding: .55rem 1.1rem; border-radius: 12px; border: 0; font-weight: 700; color: #fff; background: linear-gradient(135deg, #f472b6, #db2777); cursor: pointer; }
+.cal-dm-code input { flex: 1; min-width: 0; padding: .55rem .8rem; border-radius: 12px; border: 1px solid rgba(96, 165, 250, .75); background: rgba(0, 0, 0, .35); color: #fff; font: inherit; font-size: 16px; }
+.cal-dm-code button { padding: .55rem 1.1rem; border-radius: 12px; border: 0; font-weight: 700; color: #fff; background: linear-gradient(135deg, #3b82f6, #1d4ed8); cursor: pointer; }
 .cal-dm-err { display: block; margin-top: .35rem; color: #ff9ab8; font-size: .85rem; }
