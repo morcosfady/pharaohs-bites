@@ -447,6 +447,7 @@
     $$("[data-basket-fab]").forEach(function (el) {
       var jump = el.hasAttribute("data-basket-jump");
       el.hidden = n === 0 || (jump && basketPanelInView);
+      if (jump) syncPayBar();
       if (jump && changed && !el.hidden) {
         el.classList.remove("is-bump");
         void el.offsetWidth;                       /* restart the animation */
@@ -455,7 +456,36 @@
     });
   }
 
+  /* Phones: a slim bar with the running total and the pay button, shown while the order panel is on screen
+     but its own Place Order button is not. The bar only presses the real button, so every check still runs. */
+  var payButtonInView = false;
+  function syncPayBar() {
+    var bar = $("[data-paybar]"), go = $("[data-checkout]");
+    if (!bar || !go) return;
+    var show = basketPanelInView && !payButtonInView && basketCount() > 0;
+    bar.hidden = !show;
+    document.documentElement.classList.toggle("has-paybar", show);
+    var t = $("[data-total]"), out = $("[data-paybar-total]", bar), b = $("[data-paybar-go]", bar);
+    if (t) {   /* "$63.25 + delivery + tax": the amount is big, what is still to be added goes in the small line */
+      var cut = t.innerHTML.indexOf(" + "), amount = cut < 0 ? t.innerHTML : t.innerHTML.slice(0, cut);
+      if (out.innerHTML !== amount) out.innerHTML = amount;
+      $("[data-paybar-word]", bar).textContent = "Total" + (cut < 0 ? "" : t.innerHTML.slice(cut));
+    }
+    var word = go.getAttribute("aria-disabled") === "false" ? $("[data-checkout-label]", go).textContent : "Continue";
+    if (b.textContent !== word) b.textContent = word;
+  }
+  function initPayBar() {
+    var bar = $("[data-paybar]"), go = $("[data-checkout]");
+    if (!bar || !go || !("IntersectionObserver" in window)) return;
+    new IntersectionObserver(function (en) { payButtonInView = en[0].isIntersecting; syncPayBar(); }, { threshold: 0.4 }).observe(go);
+    $("[data-paybar-go]", bar).addEventListener("click", function () {
+      if (go.getAttribute("aria-disabled") === "false") go.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+      go.click();
+    });
+  }
+
   function initBasketFab() {
+    initPayBar();
     var fab = $("[data-basket-jump]");
     var panel = $("#basket");
     if (!fab || !panel) return;
@@ -464,7 +494,7 @@
       new IntersectionObserver(function (entries) {
         basketPanelInView = entries[0].isIntersecting;
         syncBasketBadge();
-      }, { threshold: 0.15 }).observe(panel);
+      }, { threshold: 0, rootMargin: "0px 0px -35% 0px" }).observe(panel);
     }
 
     fab.addEventListener("click", function (e) {
@@ -1137,6 +1167,8 @@
     host.innerHTML = html;
   }
 
+  /* At quantity 1 the minus button removes the dish, so it shows a bin */
+  var BIN_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5"/></svg>';
   function renderBasket() {
     var list = $("[data-basket-list]");
     if (!list) return;
@@ -1160,11 +1192,11 @@
             '<div class="basket-item">' +
               '<span class="basket-item__name">' + esc(item.name) + "</span>" +
               '<div class="qty" aria-label="Quantity">' +
-                '<button type="button" data-qty="-1" data-id="' + esc(id) + '" aria-label="Reduce quantity of ' + esc(item.name) + '">&minus;</button>' +
+                '<button type="button" data-qty="-1" data-id="' + esc(id) + '"' + (qty === 1 ? ' class="is-bin" aria-label="Remove ' : ' aria-label="Reduce quantity of ') + esc(item.name) + '">' + (qty === 1 ? BIN_ICON : "&minus;") + '</button>' +
                 "<output>" + qty + "</output>" +
                 '<button type="button" data-qty="1" data-id="' + esc(id) + '" aria-label="Increase quantity of ' + esc(item.name) + '">+</button>' +
               "</div>" +
-              '<span class="basket-item__each">' + money(item.price) + "</span>" +
+              '<span class="basket-item__each' + (qty === 1 ? " is-one" : "") + '">' + money(item.price) + "</span>" +
               '<span class="basket-item__price">' + money(line) + "</span>" +
               (item.slots ? '<small class="basket-item__picks">' + esc(picksText(item, keyPicks(id))) + "</small>" : item.toppings ? '<small class="basket-item__picks">' + esc(toppingsText(item, keyPicks(id))) + "</small>" : "") +
               '<button type="button" class="remove" data-remove="' + esc(id) + '">Remove</button>' +
@@ -1482,7 +1514,7 @@
     $$("[data-zone]", box).forEach(function (el) { el.classList.toggle("is-you", ok && parseInt(el.getAttribute("data-zone"), 10) === quote.zone); });
     if (you) {
       you.hidden = !ok;
-      if (ok) you.innerHTML = "Your delivery: <b>" + esc(quote.miles + " mi") + "</b>, <b>" + esc(usd(quote.fee)) + "</b>";
+      if (ok) you.innerHTML = esc(quote.miles + " mi") + " · <b>" + esc(usd(quote.fee)) + "</b>";
     }
   }
   function initQuoteConfig() {
@@ -1520,6 +1552,7 @@
     el.textContent = msg || "";
     el.hidden = !msg;
     el.classList.toggle("is-bad", !!bad);
+    var fold = el.closest("details"); if (fold && msg) fold.open = true;   /* a message must never sit inside a closed box */
   }
   var quoteTimer = null;
 
@@ -1577,6 +1610,7 @@
       setLine(total, loading ? "calculating…" : usd(lastSubtotal + (tipActive() ? tipCents() / 100 : 0)) + (pickup ? " + tax" : " + delivery + tax"));
     } else setLine(total, usd(0));
     highlightZone();
+    syncPayBar();
   }
 
   function refreshQuote() {
@@ -1751,17 +1785,29 @@
   /* debounced so typing is never blocked; a tip tap re-prices faster than typing an address */
   function scheduleQuote(ms) { clearTimeout(quoteTimer); quoteTimer = setTimeout(refreshQuote, ms || 500); }
 
-  /* "How did you hear about us?": tap-to-choose chips. The hidden field heard_from carries the answer, and stays
+  /* "How did you hear about us?": a one-line dropdown (chips until Dec 22, 2026). The hidden field heard_from carries the answer, and stays
      empty (so checkout stays blocked) until a choice is made, for "Friend or family" until a name is typed,
      and for "Other" until the customer types where they heard about us. */
   function initHeard(form) {
     var box = $("[data-heard]", form), hidden = form.elements.heard_from, who = $("[data-heard-who]", form), nameIn = $("[data-heard-name]", form);
     var otherBox = $("[data-heard-other-box]", form), otherIn = $("[data-heard-other]", form);
-    if (!box || !hidden) return;
+    var pick = $("[data-heard-choice]", form);
+    if (!box || !hidden || !pick) return;
+    /* returning customer: show the answer saved last time */
+    if (hidden.value) {
+      var was = /^(Friend or family|Other): (.*)$/.exec(hidden.value);
+      pick.value = was ? was[1] : hidden.value;
+      if (was && was[1] === "Other") { if (otherIn) otherIn.value = was[2]; if (otherBox) otherBox.hidden = false; }
+      else if (was) { nameIn.value = was[2]; who.hidden = false; }
+      if (!pick.value) { pick.value = ""; hidden.value = ""; }
+    }
+    pick.classList.toggle("is-empty", !pick.value);
     function sync() {
-      var r = box.querySelector('input[name="heard_choice"]:checked'), choice = r ? r.value : "", friend = choice === "Friend or family";
+      var choice = pick.value, friend = choice === "Friend or family";
       var other = choice === "Other" && !!otherIn;
       who.hidden = !friend;
+      pick.classList.toggle("is-empty", !choice);
+      if (choice) pick.removeAttribute("aria-invalid");
       if (otherBox) otherBox.hidden = !other;
       var name = nameIn.value.trim().replace(/\s+/g, " ");
       var where = otherIn ? otherIn.value.trim().replace(/\s+/g, " ") : "";
@@ -1789,8 +1835,6 @@
     var pa = $("[data-pickup-addr]");
     if (pa) { pa.hidden = !pickup || !C.pickupAddress; pa.innerHTML = '<b>Pickup address</b>' + esc(C.pickupAddress || ""); }
     var il = $("[data-instr-label]"); if (il) il.textContent = pickup ? "Notes" : "Delivery instructions";
-    var bn = $("[data-basket-notice]");
-    if (bn) bn.textContent = pickup ? "Pickup is free. Pick up at the address shown above. It is also in your receipt email. Texas sales tax is added where it applies." : "Delivery is priced by distance from our kitchen (zones below) and Texas sales tax is added where it applies. Enter your address to see your exact total before you pay.";
     var zb = $("[data-zones]"); if (zb && quoteCfg) zb.hidden = pickup;
     quote.key = "";   /* delivery and pickup are priced differently: ask again */
     renderTip();
@@ -1820,6 +1864,7 @@
     checkout.setAttribute("aria-disabled", ready ? "false" : "true");
     if (ready && missingShown) { missingShown = false; showCheckoutError(""); }
 
+    syncPayBar();
     var note = $("[data-basket-note]");
     if (note) {
       var min = C.minimumOrder || 0;
@@ -1883,6 +1928,7 @@
         return '<label class="win"><input type="radio" name="requested_window" value="' + w.id + '"' + (w.id === keep ? " checked" : "") + '>' +
           '<span class="win__card"><b>' + w.label + '</b><small>' + w.sub + '</small></span></label>';
       }).join("");
+      winList.setAttribute("data-n", String(windowsFor(mode, fDate.value).length));
       radios = $$("input[name=requested_window]", winList);
       savedWinId = "";
       var wt = $("[data-windows-title]", root); if (wt) wt.textContent = "Choose one " + (mode === "pickup" ? "pickup" : "delivery") + " window" + (isWeekend(fDate.value) && !SPECIAL_DAYS[fDate.value] ? " (weekend delivery times)" : "");
@@ -2318,6 +2364,15 @@
   /* Tapping the button while something is missing: say exactly what, and jump to it. */
   var missingShown = false;
   var FIELD_LABELS = { first_name: "first name", last_name: "last name", phone: "phone number", email: "email", street: "street address", city: "city", state: "state", zip: "ZIP code", heard_from: "how you heard about us" };
+  /* which part of "How did you hear about us?" still needs an answer */
+  function heardGap(form) {
+    var pick = $("[data-heard-choice]", form);
+    if (!pick) return null;
+    var el = pick.value === "Friend or family" ? $("[data-heard-name]", form) : pick.value === "Other" ? $("[data-heard-other]", form) : pick;
+    el.setAttribute("aria-invalid", "true");
+    el.addEventListener("input", function () { el.removeAttribute("aria-invalid"); }, { once: true });
+    return el;
+  }
   function reportMissing() {
     var form = $("[data-checkout-form]");
     var cust = readCustomer() || {};
@@ -2326,7 +2381,7 @@
       if (cust.fulfillment === "pickup" && ADDRESS_KEYS[k]) return;
       if (!FIELD_RULES[k].ok(cust[k] || "")) {
         missing.push(FIELD_LABELS[k] || k);
-        var el = form && (k === "heard_from" ? $("[data-heard]", form) : form.elements[k]);
+        var el = form && (k === "heard_from" ? heardGap(form) : form.elements[k]);
         if (el) { if (!first) first = el; el.dispatchEvent(new Event("focusout", { bubbles: true })); }
       }
     });

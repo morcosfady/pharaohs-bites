@@ -23,7 +23,7 @@
 <link rel="preload" href="assets/fonts/cormorant-garamond-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/jost-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/main.css?v=66">
-<link rel="stylesheet" href="assets/css/pages.css?v=178">
+<link rel="stylesheet" href="assets/css/pages.css?v=179">
 <link rel="stylesheet" href="assets/css/pharaonic.css?v=62">
 <script type="application/ld+json">
 {
@@ -109,7 +109,6 @@
 
           <div class="basket__scroll" data-basket-scroll>
             <div class="basket__list" data-basket-list></div>
-          <p class="basket__notice" data-basket-notice>Delivery is priced by distance from our kitchen (zones below) and Texas sales tax is added where it applies. Enter your address to see your exact total before you pay.</p>
 
           <form class="checkout-form" data-checkout-form novalidate>
             <fieldset class="fulfil" data-fulfil>
@@ -138,15 +137,17 @@
               <input id="co-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required>
             </div>
             <div data-address-fields>
+            <div class="field-row field-row--street">
             <div class="field">
               <label for="co-street">Street address <span aria-hidden="true">*</span></label>
               <input id="co-street" name="street" type="text" autocomplete="address-line1" required>
             </div>
             <div class="field">
-              <label for="co-apt">Apartment or unit number <small>(optional)</small></label>
-              <input id="co-apt" name="apt" type="text" autocomplete="address-line2">
+              <label for="co-apt">Apt / unit</label>
+              <input id="co-apt" name="apt" type="text" autocomplete="address-line2" placeholder="Optional">
             </div>
-            <div class="field-row">
+            </div>
+            <div class="field-row field-row--city">
               <div class="field field--grow">
                 <label for="co-city">City <span aria-hidden="true">*</span></label>
                 <input id="co-city" name="city" type="text" autocomplete="address-level2" required>
@@ -161,11 +162,10 @@
               </div>
             </div>
             <!-- Delivery zones: filled by main.js from the server's own table (delivery-quote "config"), never a second copy -->
-            <div class="zones" data-zones hidden aria-live="polite">
-              <p class="zones__title">Delivery zones <small>from our kitchen</small></p>
+            <details class="zones" data-zones hidden>
+              <summary class="zones__title"><span>Delivery fees by distance</span> <span class="zones__you" data-zones-you hidden aria-live="polite"></span></summary>
               <div class="zones__list" data-zones-list></div>
-              <p class="zones__you" data-zones-you hidden></p>
-            </div>
+            </details>
             </div>
             <div class="field">
               <label for="co-instructions"><span data-instr-label>Delivery instructions</span> <small>(optional)</small></label>
@@ -199,16 +199,19 @@
               </div>
               <p class="schedule__hint" data-schedule-hint role="status"></p>
             </fieldset>
-            <fieldset class="heard" data-heard>
-              <legend class="heard__legend">How did you hear about us? <span aria-hidden="true">*</span></legend>
+            <div class="heard" data-heard>
               <input type="hidden" name="heard_from" id="co-heard">
-              <div class="heard__chips" role="radiogroup" aria-label="How did you hear about us?">
-                <label class="heard__chip"><input type="radio" name="heard_choice" value="Instagram"><span><i aria-hidden="true">📸</i>Instagram</span></label>
-                <label class="heard__chip"><input type="radio" name="heard_choice" value="Facebook"><span><i aria-hidden="true">👍</i>Facebook</span></label>
-                <label class="heard__chip"><input type="radio" name="heard_choice" value="TikTok"><span><i aria-hidden="true">🎵</i>TikTok</span></label>
-                <label class="heard__chip"><input type="radio" name="heard_choice" value="Friend or family"><span><i aria-hidden="true">🤝</i>Friend or family</span></label>
-                <label class="heard__chip"><input type="radio" name="heard_choice" value="Flyer or QR code"><span><i aria-hidden="true">📄</i>Flyer or QR code</span></label>
-                <label class="heard__chip"><input type="radio" name="heard_choice" value="Other"><span><i aria-hidden="true">✨</i>Other</span></label>
+              <div class="field">
+                <label for="co-heard-choice">How did you hear about us? <span aria-hidden="true">*</span></label>
+                <select id="co-heard-choice" name="heard_choice" data-heard-choice required>
+                  <option value="">Choose one</option>
+                  <option>Instagram</option>
+                  <option>Facebook</option>
+                  <option>TikTok</option>
+                  <option>Friend or family</option>
+                  <option>Flyer or QR code</option>
+                  <option>Other</option>
+                </select>
               </div>
               <div class="heard__who field" data-heard-who hidden>
                 <label for="co-heard-name">Who told you about us? <span aria-hidden="true">*</span></label>
@@ -218,7 +221,7 @@
                 <label for="co-heard-other">Where did you hear about us? <span aria-hidden="true">*</span></label>
                 <input id="co-heard-other" type="text" maxlength="60" autocomplete="off" data-heard-other>
               </div>
-            </fieldset>
+            </div>
           </form>
           </div>
 
@@ -241,14 +244,14 @@
           </fieldset>
           <div class="basket__totals">
             <div class="basket__row"><span>Subtotal</span><span data-subtotal>$0</span></div>
-            <div class="promo field" data-promo>
-              <label for="co-promo" class="promo__label">Promo code</label>
+            <details class="promo" data-promo>
+              <summary class="promo__label">Have a promo code?</summary>
               <div class="promo__row">
-                <input id="co-promo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="Enter code" data-promo-input>
+                <input id="co-promo" type="text" aria-label="Promo code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="Enter code" data-promo-input>
                 <button class="btn btn--ghost" type="button" data-promo-apply>Apply</button>
               </div>
               <small class="promo__msg" data-promo-msg role="status" aria-live="polite" hidden></small>
-            </div>
+            </details>
             <div class="basket__row" data-promo-row hidden><span data-promo-label>Promo</span><span data-promo-value></span></div>
             <div class="basket__row"><span data-fee-label>Delivery</span><span data-fee-value>enter your address</span></div>
             <div class="basket__row basket__row--tax"><span><span data-tax-label>Sales tax</span> <button class="tax-info" type="button" data-tax-info aria-label="About sales tax" aria-expanded="false">i</button></span><span data-tax-value>with your address</span></div>
@@ -353,6 +356,12 @@
   </div>
 </div>
 
+<!-- Phones: total + pay button pinned to the bottom while the customer is inside the order form (main.js syncPayBar) -->
+<div class="paybar" data-paybar hidden>
+  <div class="paybar__sum"><small data-paybar-word>Total</small><strong data-paybar-total>$0</strong></div>
+  <button class="btn btn--place paybar__btn" type="button" data-paybar-go>Continue</button>
+</div>
+
 <button class="to-top" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 
 <footer class="site-footer">
@@ -402,7 +411,7 @@
 
 <script src="assets/js/config.js?v=118"></script>
 <script src="assets/js/data.js?v=128"></script>
-<script src="assets/js/main.js?v=167" defer></script>
+<script src="assets/js/main.js?v=168" defer></script>
 <script src="assets/js/motion.js?v=13" defer></script>
 </body>
 </html>

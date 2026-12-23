@@ -2188,7 +2188,7 @@ html.has-promo .hero--food { min-height: calc(100svh - var(--promo-h, 0px)); }
 .zone b { font-family: var(--font-display); font-size: var(--step-0); font-weight: 600; color: var(--ivory); line-height: 1; }
 .zone.is-you { border-color: var(--gold); background: rgba(212, 175, 55, .16); box-shadow: 0 0 0 1px var(--gold) inset, 0 6px 18px rgba(212, 175, 55, .14); }
 .zone.is-you b { color: var(--gold-light); }
-.zones__you { margin: .6rem 0 0; font-size: var(--step--2); color: var(--ivory); }
+.zones__you { margin-left: auto; font-size: var(--step--2); letter-spacing: 0; text-transform: none; color: var(--ivory); }
 .zones__you b { color: var(--gold-light); }
 .zones__you[hidden] { display: none; }
 @media (max-width: 400px) { .zones__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -2220,19 +2220,10 @@ html.has-promo .hero--food { min-height: calc(100svh - var(--promo-h, 0px)); }
 @media (max-width: 360px) { .tip__chips { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tipchip__box { min-height: 2.9rem; } }
 @media (min-width: 981px) and (max-height: 800px) { .tip { padding: .55rem .7rem .5rem; margin-bottom: .6rem; } .tip__note { margin-top: .35rem; } .basket__tax-note { display: none; } }
 
-/* "How did you hear about us?": tap chips instead of a plain dropdown */
+/* "How did you hear about us?": one-line dropdown */
 .heard { border: 0; padding: 0; margin: .4rem 0 1rem; min-inline-size: 0; }
 .heard__legend { padding: 0; margin-bottom: .6rem; font-size: var(--step--1); letter-spacing: .14em; text-transform: uppercase; color: var(--gold-light); }
 .heard__legend span { color: var(--gold); }
-.heard__chips { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; }
-.heard__chip { position: relative; display: block; cursor: pointer; }
-.heard__chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
-.heard__chip span { display: flex; align-items: center; justify-content: center; gap: .45rem; min-height: 3rem; padding: .6rem .7rem; text-align: center; font-size: .95rem; font-weight: 600; letter-spacing: .02em; color: var(--ivory); border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 255, 255, .04); transition: border-color .2s, background .2s, box-shadow .2s, transform .15s; }
-.heard__chip i { font-style: normal; font-size: 1.15rem; line-height: 1; }
-.heard__chip:hover span { border-color: rgba(212, 175, 55, .55); }
-.heard__chip:active span { transform: scale(.98); }
-.heard__chip input:checked + span { color: var(--gold-light); border-color: var(--gold); background: rgba(212, 175, 55, .14); box-shadow: 0 0 0 1px var(--gold) inset, 0 8px 22px rgba(212, 175, 55, .14); }
-.heard__chip input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
 .heard__who { margin-top: .7rem; }
 .heard__who[hidden] { display: none; }
 .heard__who label { display: block; margin-bottom: .4rem; font-size: var(--step--1); letter-spacing: .08em; color: var(--text-muted); }
@@ -2349,3 +2340,102 @@ html.has-promo .hero--food { min-height: calc(100svh - var(--promo-h, 0px)); }
 .cal-dm-code input { flex: 1; min-width: 0; padding: .55rem .8rem; border-radius: 12px; border: 1px solid rgba(96, 165, 250, .75); background: rgba(0, 0, 0, .35); color: #fff; font: inherit; font-size: 16px; }
 .cal-dm-code button { padding: .55rem 1.1rem; border-radius: 12px; border: 0; font-weight: 700; color: #fff; background: linear-gradient(135deg, #3b82f6, #1d4ed8); cursor: pointer; }
 .cal-dm-err { display: block; margin-top: .35rem; color: #ff9ab8; font-size: .85rem; }
+
+/* COMPACT CHECKOUT (2026-12-22) ------------------------------------------
+   Owner: people scroll too much between "Review Your Order" and the pay button. */
+.basket .qty .is-bin svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.field-row--street { grid-template-columns: minmax(0, 1fr) 6.6rem; margin-bottom: 0; }
+
+/* folded rows: delivery fees and promo code */
+.zones > summary, .promo > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; margin: 0; }
+.zones > summary::-webkit-details-marker, .promo > summary::-webkit-details-marker { display: none; }
+.zones > summary::after, .promo > summary::after {
+  content: ""; width: .5rem; height: .5rem; flex: none; margin: -.25rem .2rem 0 0; border: solid var(--gold); border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg); transition: transform .25s var(--ease);
+}
+.zones > summary > span:first-child { margin-right: auto; }
+.zones[open] > summary::after, .promo[open] > summary::after { transform: translateY(.25rem) rotate(225deg); }
+.zones > summary:focus-visible, .promo > summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 8px; }
+.zones { padding: 0 .9rem; }
+.zones[open] { padding-bottom: .8rem; }
+.promo { display: block; margin: 0; }
+.promo > summary { justify-content: space-between; min-height: 2.5rem; }
+.promo[open] { padding-bottom: .5rem; }
+.promo__row input {
+  padding: .6rem .95rem; border: 1px solid var(--line-soft); border-radius: var(--r-md); background: rgba(255, 255, 255, .035); color: var(--ivory);
+}
+.promo__msg { display: block; margin-top: .35rem; }
+.promo__msg[hidden] { display: none; }
+
+.heard { margin: 0; }
+.heard select { padding-block: .7rem; font-size: var(--step--1); color: var(--ivory); cursor: pointer; }
+.heard select.is-empty { color: var(--text-muted); }
+.checkout-form .field select[aria-invalid="true"] { border-color: #e08a82; box-shadow: 0 0 0 3px rgba(224, 138, 130, .14); }
+.tip__chips { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.paybar { display: none; }
+
+@media (max-width: 980px) {
+  /* one line per dish: name · quantity · price */
+  .basket .basket-item { grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 .7rem; padding: .45rem .7rem .45rem .85rem; }
+  .basket .basket-item__name { grid-column: 1; grid-row: 1; align-self: center; font-size: 1rem; line-height: 1.25; }
+  .basket .basket-item:has(.is-one):not(:has(.basket-item__picks)) .basket-item__name { grid-row: 1 / span 3; }
+  .basket .basket-item__each { grid-column: 1; grid-row: 2; }
+  .basket .basket-item__each.is-one { display: none; }
+  .basket .basket-item__picks { grid-column: 1; grid-row: 3; }
+  .basket .basket-item .qty { grid-column: 2; grid-row: 1 / span 3; align-self: center; gap: .1rem; }
+  .basket .basket-item__price { grid-column: 3; grid-row: 1 / span 3; align-self: center; min-width: 2.6rem; }
+  .basket .basket-item .remove { display: none; }   /* the minus turns into a bin at quantity 1 */
+  .basket .basket__list { gap: .5rem; padding-right: 0; }
+
+  .basket .basket__scroll { padding-block: .9rem; }
+  .basket .checkout-form { gap: .7rem; margin-top: .9rem; padding-top: .9rem; }
+  .basket .checkout-form .field { gap: .3rem; }
+  .basket .checkout-form .field input, .basket .checkout-form .field select { padding-block: .65rem; }
+  .basket [data-address-fields] { display: grid; gap: .7rem; }
+  .basket [data-address-fields][hidden] { display: none; }
+  .basket .field-row--city { grid-template-columns: minmax(0, 1fr) 3.6rem 5.9rem; gap: .6rem; }
+  .basket .field-row--city > .field { grid-column: auto; }
+  .basket .field-row--city input { padding-inline: .8rem; }
+  .basket .zones { margin-top: 0; }
+  .basket .fulfil { margin: 0; gap: .45rem .6rem; }
+  .basket .fulfil__opt span { padding: .6rem .6rem; }
+  .basket .schedule { gap: .5rem; }
+  .basket .schedule legend { margin-bottom: .35rem; }
+  .basket .schedule__hint:empty { display: none; }
+
+  /* time windows side by side */
+  .windows__title { font-size: var(--step--1); font-family: var(--font-body); color: var(--text-muted); }
+  .windows:not([hidden]) + .schedule__hint { display: none; }
+  .windows__list { grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .windows__list[data-n="1"] { grid-template-columns: 1fr; }
+  .windows__list[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .win__card { flex-direction: column; justify-content: center; gap: .1rem; min-height: 3rem; padding: .45rem .3rem; text-align: center; }
+  .win__card::before { display: none; }
+  .win__card b { margin: 0; font-size: .85rem; letter-spacing: 0; }
+  .win__card small { font-size: .7rem; letter-spacing: .06em; }
+
+  .basket .basket__foot { padding-top: .8rem; }
+  .basket__foot .basket__delivery { display: none; }   /* the date is already visible just above */
+  .basket .tip { padding: .5rem .7rem .55rem; margin-bottom: .6rem; }
+  .basket .tip__note { margin-top: .4rem; }
+  .basket .basket__totals { gap: .35rem; }
+  .basket .basket__row--total { margin-top: .2rem; padding-top: .55rem; }
+  .basket .btn--place { margin-top: .8rem; }
+
+  /* pinned total + pay */
+  .paybar:not([hidden]) {
+    position: fixed; inset: auto 0 0 0; z-index: var(--z-sticky); display: flex; align-items: center; gap: 1rem;
+    padding: .6rem 1rem calc(.6rem + env(safe-area-inset-bottom, 0px));
+    background: rgba(12, 12, 12, .97); border-top: 1px solid rgba(212, 175, 55, .45); box-shadow: 0 -12px 30px rgba(0, 0, 0, .55);
+    animation: calIn .25s var(--ease-out) both;
+  }
+  .paybar__sum { flex: 1; min-width: 0; }
+  .paybar__sum small { display: block; font-size: .75rem; color: var(--text-muted); white-space: nowrap; }
+  .paybar__sum strong { display: block; font-weight: 500; font-size: 1.15rem; line-height: 1.2; color: var(--gold-light); }
+  .paybar__sum s { opacity: .6; font-weight: 400; }
+  .paybar__btn { flex: none; min-height: 3rem; padding: .7rem 1.3rem; font-size: .85rem; }
+  html.has-paybar { scroll-padding-bottom: 5.5rem; }
+  html.has-paybar .toast-stack { bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 980px) and (prefers-reduced-motion: reduce) { .paybar:not([hidden]) { animation: none; } }
