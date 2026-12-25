@@ -583,3 +583,8 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 ## 40. Stuffed feteer: shorter name (2026-12-25)
 - Owner: the name is only "Stuffed Feteer" / "فطيرة محشية" (replaces the name in section 38). Changed in `data.js`, the home page slide, and the products table (receipts, Telegram, dashboard).
 - The description keeps "meatless filling", mozzarella and vegetables. `data.js?v=130` in the 5 pages. LIVE, checked at 400px.
+
+## 41. Blue and red days come from the dashboard (2026-12-25)
+- The owner sets each day in the Kitchen Calendar (1 tap blue, 2 red, 3 open). `main.js` reads `closed_days?select=day,kind` when the order page loads: `passcode` = royal blue, `closed` = red. Replaces the fixed dates of sections 37 and 39 (`DM_ONLY_DAYS` is now filled from the server; `SPECIAL_DAYS` removed).
+- Blue days ask for no time window and allow pickup, weekends too. The passcode is still `DM_CODE` in main.js and must equal `DAY_PASSCODE` in create-order (finance repo).
+- `main.js?v=171`, `config.js?v=119`. LIVE, checked at 400px.
