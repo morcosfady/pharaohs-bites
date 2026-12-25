@@ -52,7 +52,7 @@
       desc: "Two golden, flaky feteer rolls stuffed with our seasoned meatless filling, mixed vegetables and melted mozzarella, baked until the top turns crisp and bubbly. 2 rolls for $30.",
       tags: ["House Special", "2 for $30"], img: "assets/img/menu-real/pharaohs-rolls-full.webp" },
 
-    { id: "feteer-beef", cat: "mains", allergens: ["Milk", "Eggs", "Wheat", "Soy"], tcs: true, signature: true, name: "Stuffed Feteer with Mozzarella & Vegetables", ar: "فطير محشي بالموتزاريلا والخضار",
+    { id: "feteer-beef", cat: "mains", allergens: ["Milk", "Eggs", "Wheat", "Soy"], tcs: true, signature: true, name: "Stuffed Feteer", ar: "فطيرة محشية",
       price: 35, special: true, featured: true, heroCard: true, facts: ["Stretched by hand", "Baked after you order", "Melted mozzarella"],
       desc: "The same hand-stretched layers, stuffed with our seasoned meatless filling, melted mozzarella and a mix of vegetables — green pepper, olives and onions — then sealed and returned to the oven.",
       tags: ["House Special"], img: "assets/img/menu-real/feteer-beef-veg.webp" },
