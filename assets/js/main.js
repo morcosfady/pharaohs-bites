@@ -1263,36 +1263,17 @@
     { id: "w3", mode: "delivery", days: "weekend", label: "2:00 PM–5:00 PM",  sub: "Afternoon", hour: 14 },
     { id: "w4", mode: "delivery", days: "weekend", label: "5:00 PM–8:00 PM",  sub: "Evening",   hour: 17 }
   ];
-  /* One-off days with their own times (replace the normal windows for that date).
-     A weekend day listed here with pickup windows is open for pickup; the server allows it too
-     (WEEKEND_PICKUP_DAYS in create-order). */
-  /* Saturday pickup needs the create-order deploy with WEEKEND_PICKUP_DAYS (repo commit 8782b30). Flip to true once it is live. */
-  var SAT19_PICKUP_LIVE = true;
-  var SPECIAL_DAYS = {
-    "2026-12-19": [
-      { id: "x1", mode: "delivery", label: "8:00 PM", sub: "Evening",   hour: 20 },
-      { id: "x2", mode: "pickup",   label: "1:00 PM", sub: "Afternoon", hour: 13 },
-      { id: "x3", mode: "pickup",   label: "2:00 PM", sub: "Afternoon", hour: 14 },
-      { id: "x4", mode: "pickup",   label: "6:00 PM", sub: "Evening",   hour: 18 },
-      { id: "x5", mode: "pickup",   label: "7:00 PM", sub: "Evening",   hour: 19 }
-    ].filter(function (w) { return SAT19_PICKUP_LIVE || w.mode !== "pickup"; }),
-    /* Pink promo-code days: the time is agreed in our Instagram DM, so the page asks for no window (hour 12 is a placeholder). */
-    "2026-12-23": [{ id: "ig23d", mode: "delivery", label: "Time arranged in our chat", sub: "As agreed with you", hour: 12, igTime: true },
-                   { id: "ig23p", mode: "pickup",   label: "Time arranged in our chat", sub: "As agreed with you", hour: 12, igTime: true }],
-    "2026-12-24": [{ id: "ig24d", mode: "delivery", label: "Time arranged in our chat", sub: "As agreed with you", hour: 12, igTime: true },
-                   { id: "ig24p", mode: "pickup",   label: "Time arranged in our chat", sub: "As agreed with you", hour: 12, igTime: true }],
-    "2026-12-25": [{ id: "ig25d", mode: "delivery", label: "Time arranged in our chat", sub: "As agreed with you", hour: 12, igTime: true },
-                   { id: "ig25p", mode: "pickup",   label: "Time arranged in our chat", sub: "As agreed with you", hour: 12, igTime: true }],
-    "2026-12-26": [{ id: "ig26d", mode: "delivery", label: "Time arranged in our chat", sub: "As agreed with you", hour: 12, igTime: true },
-                   { id: "ig26p", mode: "pickup",   label: "Time arranged in our chat", sub: "As agreed with you", hour: 12, igTime: true }],
-    "2026-12-27": [{ id: "ig27d", mode: "delivery", label: "Time arranged in our chat", sub: "As agreed with you", hour: 12, igTime: true },
-                   { id: "ig27p", mode: "pickup",   label: "Time arranged in our chat", sub: "As agreed with you", hour: 12, igTime: true }]
-  };
+  /* Royal blue days (set by the owner in the dashboard): the time is agreed in our chat, so the page asks for no window
+     (hour 12 is a placeholder). Pickup is possible on them, weekends too; the server allows the same. */
+  var DM_WINDOWS = [
+    { id: "dm-d", mode: "delivery", label: "Time arranged in our chat", sub: "As agreed with you", hour: 12, igTime: true },
+    { id: "dm-p", mode: "pickup",   label: "Time arranged in our chat", sub: "As agreed with you", hour: 12, igTime: true }
+  ];
   function isWeekend(ymd) { var d = parseYmd(ymd); return !!d && (d.getDay() === 0 || d.getDay() === 6); }
-  function hasPickup(ymd) { var sp = SPECIAL_DAYS[ymd]; return sp ? sp.some(function (w) { return w.mode === "pickup"; }) : !isWeekend(ymd); }
+  function hasPickup(ymd) { return !!DM_ONLY_DAYS[ymd] || !isWeekend(ymd); }
   /* The windows on offer for this mode on this date (none when pickup is chosen for a weekend day). */
   function windowsFor(mode, ymd) {
-    if (SPECIAL_DAYS[ymd]) return SPECIAL_DAYS[ymd].filter(function (w) { return w.mode === mode; });
+    if (DM_ONLY_DAYS[ymd]) return DM_WINDOWS.filter(function (w) { return w.mode === mode; });
     var kind = isWeekend(ymd) ? "weekend" : "weekday";
     return WINDOWS.filter(function (w) { return w.mode === mode && w.days === kind; });
   }
@@ -1318,16 +1299,16 @@
   function earliestDate() { var k = kitchenNow(); return new Date(k.y, k.m - 1, k.d + (k.h >= ORDER_CUTOFF_HOUR ? 2 : 1)); }
   /* Days the owner switched off in the dashboard (Kitchen Calendar). Filled in by initSchedule; the server checks again. */
   var closedDays = {};
-  /* Owner rule (2026-12-22): Thu Dec 24 + Fri Dec 25 are shown pink and cannot be booked online; customers DM us on Instagram instead. */
-  var DM_ONLY_DAYS = { "2026-12-23": true, "2026-12-24": true, "2026-12-25": true, "2026-12-26": true, "2026-12-27": true };
+  /* Royal blue days, also from the dashboard (kind = passcode): they open only with the passcode we send in our chats. */
+  var DM_ONLY_DAYS = {};
   var DM_IG_URL = "https://www.instagram.com/pharaohs.bites/";
-  /* The code we send in Instagram DMs unlocks the pink days (owner rule 2026-12-22). Case, spaces and symbols are ignored. */
+  /* The passcode for the blue days; keep equal to DAY_PASSCODE in create-order. Case, spaces and symbols are ignored. */
   var DM_CODE = "merrychristmas";
   function dmUnlocked() { try { return localStorage.getItem("nb:dmCode") === "1"; } catch (e) { return false; } }
   function dmCodeOk(v) { return String(v || "").toLowerCase().replace(/[^a-z]/g, "") === DM_CODE; }
-  function validDeliveryDate(v) { var d = parseYmd(v); return !!d && d.getTime() >= earliestDate().getTime() && !(closedDays[v] && !(DM_ONLY_DAYS[v] && dmUnlocked())) && !(DM_ONLY_DAYS[v] && !dmUnlocked()) && !(getFulfillment() === "pickup" && !hasPickup(v)); }
+  function validDeliveryDate(v) { var d = parseYmd(v); return !!d && d.getTime() >= earliestDate().getTime() && !closedDays[v] && !(DM_ONLY_DAYS[v] && !dmUnlocked()) && !(getFulfillment() === "pickup" && !hasPickup(v)); }
   function windowById(id) {
-    var all = WINDOWS.slice(); Object.keys(SPECIAL_DAYS).forEach(function (k) { all = all.concat(SPECIAL_DAYS[k]); });
+    var all = WINDOWS.concat(DM_WINDOWS);
     return all.filter(function (w) { return w.id === id; })[0] || null;
   }
   function formatDeliveryDate(v, long) {
@@ -1930,7 +1911,7 @@
       winList.setAttribute("data-n", String(windowsFor(mode, fDate.value).length));
       radios = $$("input[name=requested_window]", winList);
       savedWinId = "";
-      var wt = $("[data-windows-title]", root); if (wt) wt.textContent = "Choose one " + (mode === "pickup" ? "pickup" : "delivery") + " window" + (isWeekend(fDate.value) && !SPECIAL_DAYS[fDate.value] ? " (weekend delivery times)" : "");
+      var wt = $("[data-windows-title]", root); if (wt) wt.textContent = "Choose one " + (mode === "pickup" ? "pickup" : "delivery") + " window" + (isWeekend(fDate.value) && !DM_ONLY_DAYS[fDate.value] ? " (weekend delivery times)" : "");
     }
     renderWindows();
     rerenderSchedule = function () { renderWindows(); changed(); };
@@ -1981,8 +1962,7 @@
       label.textContent = okDate ? formatDeliveryDate(fDate.value, true) : "Select a date";
       trigger.classList.toggle("is-set", okDate);
       winBox.hidden = !okDate || !!DM_ONLY_DAYS[fDate.value];   /* pink days: time already agreed on Instagram */
-      var wkndNote = getFulfillment() === "pickup" ? " Pickup is available Monday to Friday; on Saturday and Sunday we deliver only." : " On Saturday and Sunday we deliver in four windows, from 8 AM to 8 PM."
-        + (toYmd(earliestDate()) <= "2026-12-19" ? (SAT19_PICKUP_LIVE ? " Special hours on Saturday, Dec 19: pickup at 1, 2, 6 or 7 PM, delivery at 8 PM." : " Special hours on Saturday, Dec 19: delivery at 8 PM.") : "");
+      var wkndNote = getFulfillment() === "pickup" ? " Pickup is available Monday to Friday; on Saturday and Sunday we deliver only." : " On Saturday and Sunday we deliver in four windows, from 8 AM to 8 PM.";
       note.textContent = "Earliest " + (getFulfillment() === "pickup" ? "pickup" : "delivery") + ": " + formatDeliveryDate(toYmd(earliestDate()), true) + ". Today and past dates are unavailable. Orders for tomorrow close at 10 PM." + wkndNote;
       if (!okDate) hint.textContent = "Pick a " + (getFulfillment() === "pickup" ? "pickup" : "delivery") + " date, from " + formatDeliveryDate(toYmd(earliestDate()), true) + " onward.";
       else if (!win) hint.textContent = "Now choose one " + (getFulfillment() === "pickup" ? "pickup" : "delivery") + " window.";
@@ -1999,13 +1979,16 @@
     if (!validDeliveryDate(fDate.value)) { fDate.value = ""; radios.forEach(function (x) { x.checked = false; }); }
     refresh();
 
-    /* Fetch the closed days; if the request fails the calendar simply stays fully open (the server still refuses closed days). */
+    /* Fetch the red and blue days; if the request fails the calendar simply stays fully open (the server still refuses them). */
     if (C.financeClosedDaysEndpoint && window.fetch) {
       fetch(C.financeClosedDaysEndpoint + "&day=gte." + toYmd(new Date()), { headers: { "apikey": C.financeAnonKey || "", "Authorization": "Bearer " + (C.financeAnonKey || "") } })
         .then(function (r) { return r.ok ? r.json() : []; })
         .then(function (rows) {
-          closedDays = {};
-          (rows || []).forEach(function (r) { if (r && r.day) closedDays[r.day] = true; });
+          closedDays = {}; DM_ONLY_DAYS = {};
+          (rows || []).forEach(function (r) { if (r && r.day) (r.kind === "passcode" ? DM_ONLY_DAYS : closedDays)[r.day] = true; });
+          var kept = savedCust && savedCust.requested_date;   /* a blue or weekend pickup day picked on an earlier visit counts again now that the days are known */
+          if (!fDate.value && kept && validDeliveryDate(kept)) fDate.value = kept;
+          renderWindows();
           if (!cal.hidden) renderCalendar();
           changed();
         }).catch(function () {});
