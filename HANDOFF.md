@@ -579,3 +579,7 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 
 ## 39. Royal blue days: "passcode" (2026-12-23)
 - Owner: the code that opens the blue days is called **passcode**; "promo code" now only means the discount box. Changed in the calendar note, input, tooltip, error, the ready WhatsApp message, and the server refusal text in create-order. The code itself and the days are unchanged. main.js v=170. LIVE.
+
+## 40. Stuffed feteer: shorter name (2026-12-25)
+- Owner: the name is only "Stuffed Feteer" / "فطيرة محشية" (replaces the name in section 38). Changed in `data.js`, the home page slide, and the products table (receipts, Telegram, dashboard).
+- The description keeps "meatless filling", mozzarella and vegetables. `data.js?v=130` in the 5 pages. LIVE, checked at 400px.
