@@ -1495,7 +1495,7 @@
     $$("[data-zone]", box).forEach(function (el) { el.classList.toggle("is-you", ok && parseInt(el.getAttribute("data-zone"), 10) === quote.zone); });
     if (you) {
       you.hidden = !ok;
-      if (ok) you.innerHTML = esc(quote.miles + " mi") + " · <b>" + esc(usd(quote.fee)) + "</b>";
+      if (ok) you.innerHTML = "<b>" + esc(usd(quote.fee)) + "</b>";   /* no exact miles here (owner, Dec 28) */
     }
   }
   function initQuoteConfig() {
