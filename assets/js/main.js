@@ -1302,10 +1302,19 @@
   /* Royal blue days, also from the dashboard (kind = passcode): they open only with the passcode we send in our chats. */
   var DM_ONLY_DAYS = {};
   var DM_IG_URL = "https://www.instagram.com/pharaohs.bites/";
-  /* The passcode for the blue days; keep equal to DAY_PASSCODE in create-order. Case, spaces and symbols are ignored. */
-  var DM_CODE = "merrychristmas";
-  function dmUnlocked() { try { return localStorage.getItem("nb:dmCode") === "1"; } catch (e) { return false; } }
-  function dmCodeOk(v) { return String(v || "").toLowerCase().replace(/[^a-z]/g, "") === DM_CODE; }
+  /* The passcode for the blue days is set by the owner in the dashboard and is never written here: we only ask the server
+     whether what the customer typed is right. The accepted code is remembered and checked again on every visit. */
+  var dmCode = "";
+  try { dmCode = localStorage.getItem("nb:dayCode") || ""; localStorage.removeItem("nb:dmCode"); } catch (e) {}
+  function dmUnlocked() { return !!dmCode; }
+  function setDmCode(v) { dmCode = v; try { if (v) localStorage.setItem("nb:dayCode", v); else localStorage.removeItem("nb:dayCode"); } catch (e) {} }
+  function checkDmCode(v) {   /* resolves true / false; rejects when the server could not be asked */
+    return fetch(C.financePasscodeEndpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": C.financeAnonKey || "", "Authorization": "Bearer " + (C.financeAnonKey || "") },
+      body: JSON.stringify({ p_code: v })
+    }).then(function (r) { if (!r.ok) throw new Error("passcode check " + r.status); return r.json(); }).then(function (ok) { return ok === true; });
+  }
   function validDeliveryDate(v) { var d = parseYmd(v); return !!d && d.getTime() >= earliestDate().getTime() && !closedDays[v] && !(DM_ONLY_DAYS[v] && !dmUnlocked()) && !(getFulfillment() === "pickup" && !hasPickup(v)); }
   function windowById(id) {
     var all = WINDOWS.concat(DM_WINDOWS);
@@ -1984,6 +1993,11 @@
       fetch(C.financeClosedDaysEndpoint + "&day=gte." + toYmd(new Date()), { headers: { "apikey": C.financeAnonKey || "", "Authorization": "Bearer " + (C.financeAnonKey || "") } })
         .then(function (r) { return r.ok ? r.json() : []; })
         .then(function (rows) {
+          if (!dmCode) return rows;
+          var used = dmCode;   /* the owner may have changed the passcode since the last visit */
+          return checkDmCode(used).then(function (ok) { if (!ok && dmCode === used) setDmCode(""); return rows; }, function () { return rows; });
+        })
+        .then(function (rows) {
           closedDays = {}; DM_ONLY_DAYS = {};
           (rows || []).forEach(function (r) { if (r && r.day) (r.kind === "passcode" ? DM_ONLY_DAYS : closedDays)[r.day] = true; });
           var kept = savedCust && savedCust.requested_date;   /* a blue or weekend pickup day picked on an earlier visit counts again now that the days are known */
@@ -2014,8 +2028,18 @@
         var err = document.createElement("span"); err.className = "cal-dm-err"; err.setAttribute("aria-live", "polite");
         row.append(inp, go);
         var tryCode = function () {
-          if (!dmCodeOk(inp.value)) { err.textContent = "That passcode is not right. Message us on Instagram or WhatsApp to get it."; inp.focus(); return; }
-          try { localStorage.setItem("nb:dmCode", "1"); } catch (x) {}
+          var typed = inp.value.trim().slice(0, 80);
+          if (go.disabled) return;
+          if (!typed) { err.textContent = "Please enter the passcode."; inp.focus(); return; }
+          go.disabled = true; err.textContent = "";
+          checkDmCode(typed).then(function (ok) {
+            go.disabled = false;
+            if (!ok) { err.textContent = "That passcode is not right. Message us on Instagram or WhatsApp to get it."; inp.focus(); return; }
+            setDmCode(typed);
+            if (inp.isConnected) useDay();
+          }, function () { go.disabled = false; err.textContent = "We could not check the passcode. Please try again."; });
+        };
+        var useDay = function () {
           fDate.value = dayKey; renderWindows(); renderCalendar(); closeCal(true); changed();
           if (!chosenWindow()) winBox.scrollIntoView({ block: "nearest", behavior: "smooth" });
         };
@@ -2272,7 +2296,7 @@
       /* the tip choice (the server recomputes the amount) and the total shown on the page: a different
          server total means something changed and the order is refused before it is saved */
       tip: tipRequest(),
-      day_code: DM_ONLY_DAYS[(order.customer.requested_date || "")] && dmUnlocked() ? DM_CODE : undefined,
+      day_code: DM_ONLY_DAYS[(order.customer.requested_date || "")] && dmUnlocked() ? dmCode : undefined,
       expected_total_cents: quote.state === "ok" && quote.pricing ? quote.pricing.total_cents : undefined,
       items: order.items.map(function (l) { return { slug: l.id, quantity: l.qty, options: l.options || "", choices: l.choices || undefined }; })
     };
@@ -2291,6 +2315,7 @@
           quote.pricing = data.pricing; quote.key = ""; renderTotals(); scheduleQuote(50);
           var e409 = new Error(data.error || "Your total was updated. Please check it and press the button again."); e409.totalChanged = true; throw e409;
         }
+        if (!res.ok && /needs a passcode/i.test(data.error || "")) { setDmCode(""); if (rerenderSchedule) rerenderSchedule(); }   /* the passcode was changed meanwhile */
         if (!res.ok || !data.ok) throw new Error(data.error || ("Server error " + res.status));
         lastDeliveryFee = typeof data.delivery_fee === "number" ? data.delivery_fee : null;
         lastPricing = typeof data.total_cents === "number" ? data : null;

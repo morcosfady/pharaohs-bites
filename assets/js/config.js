@@ -105,6 +105,7 @@
     enablePickup: true,    /* set to true to bring back the Delivery / Pickup choice */
     pickupAddress: "18900 Dallas Pkwy, Dallas, TX 75287",
     financeClosedDaysEndpoint: "https://vvwunhcpxofvnjijemdb.supabase.co/rest/v1/closed_days?select=day,kind",
+    financePasscodeEndpoint: "https://vvwunhcpxofvnjijemdb.supabase.co/rest/v1/rpc/check_day_passcode",   /* asks "is this passcode right?" */
     financeAnonKey: "sb_publishable_7gy7wfs9_FxaPBE_Ap5Spw_3SDZ2IEf",
     // Fallback while no endpoint exists: hand the order to WhatsApp so a
     // customer is never left with a dead button.
