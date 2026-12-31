@@ -2443,3 +2443,42 @@ html.has-promo .hero--food { min-height: calc(100svh - var(--promo-h, 0px)); }
 /* What is still missing, in red right above the grey pay button */
 .basket__foot .form-note.is-missing { display: block; margin: .7rem 0 0; font-size: .8rem; line-height: 1.4; color: #ff7a6e; }
 .basket__foot .form-note.is-missing + .btn--place { margin-top: .5rem; }
+
+/* "How did you hear about us?" sheet (2026-12-31). Lettering in the mood of each app, from free fonts; not the official logos. */
+@font-face { font-family: "Heard Script"; src: url("../fonts/heard-script.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Heard Bold"; src: url("../fonts/heard-bold.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Heard Heavy"; src: url("../fonts/heard-heavy.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Heard Clean"; src: url("../fonts/heard-clean.woff2") format("woff2"); font-display: swap; }
+.heard select[hidden] { display: none; }
+.heard-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 50px; padding: .5rem 1.1rem; border: 1px solid rgba(255, 255, 255, .16); border-radius: var(--r-md); background: rgba(255, 255, 255, .055); color: var(--ivory); font: 400 1rem/1.2 var(--font-body); text-align: left; cursor: pointer; }
+.heard-btn::after { content: ""; width: .5rem; height: .5rem; margin-left: 1rem; border: solid var(--gold); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.heard-btn.is-empty { color: var(--text-muted); }
+.heard-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.heard-btn[aria-invalid="true"] { border-color: #ef7d6c; }
+.heard-name { font-size: 1.1rem; }
+.heard-name--instagram, .heard-opt--instagram .heard-opt__name { font-family: "Heard Script", cursive; font-size: 1.95rem; line-height: 1; }
+.heard-name--facebook, .heard-opt--facebook .heard-opt__name { font-family: "Heard Bold", var(--font-body); font-weight: 700; letter-spacing: -.02em; }
+.heard-name--google, .heard-opt--google .heard-opt__name { font-family: "Heard Clean", var(--font-body); letter-spacing: -.02em; }
+.heard-name--tiktok, .heard-opt--tiktok .heard-opt__name { font-family: "Heard Heavy", var(--font-body); font-weight: 800; letter-spacing: -.03em; }
+html.heard-open { overflow: hidden; }
+.heard-sheet { width: min(430px, calc(100vw - 1.5rem)); max-width: none; max-height: calc(100dvh - 1.5rem); margin: auto; padding: 1.5px; border: 0; border-radius: 28px; background: linear-gradient(150deg, var(--gold-light), var(--gold-deep) 35%, #4a3626 70%, var(--gold)); color: var(--ivory); box-shadow: var(--shadow-lg); overflow: hidden; }
+.heard-sheet::backdrop { background: rgba(8, 7, 6, .78); backdrop-filter: blur(5px); }
+.heard-sheet__in { max-height: calc(100dvh - 1.5rem - 3px); overflow-y: auto; padding: 1.15rem 1rem .6rem; border-radius: 26.5px; background: radial-gradient(120% 60% at 50% 0, rgba(212, 175, 55, .24), transparent 70%), linear-gradient(180deg, #2a221a, #14110f); }
+.heard-sheet__title { margin: 0 0 .9rem; text-align: center; font: 600 1.5rem/1.2 var(--font-display); color: var(--gold-light); }
+.heard-sheet__list { display: grid; gap: .55rem; }
+.heard-opt { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: .4rem 1.1rem; border: 1px solid rgba(255, 255, 255, .18); border-radius: 16px; color: #fff; font: 500 1.15rem/1.15 var(--font-body); text-align: left; cursor: pointer; transition: transform .15s var(--ease); }
+.heard-opt:active { transform: scale(.98); }
+.heard-opt:focus-visible, .heard-sheet__close:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+.heard-opt--facebook .heard-opt__name, .heard-opt--google .heard-opt__name, .heard-opt--tiktok .heard-opt__name { font-size: 1.45rem; }
+.heard-opt--instagram .heard-opt__name { font-size: 2.2rem; }
+.heard-opt--instagram { background: linear-gradient(100deg, #6d28d9, #be185d 55%, #c2410c); }
+.heard-opt--facebook { background: linear-gradient(100deg, #0b4fb8, #1768e0); }
+.heard-opt--google { background: linear-gradient(100deg, #1a5fc4, #137333); }
+.heard-opt--tiktok { background: linear-gradient(100deg, #000, #17171b); box-shadow: inset 4px 0 0 #25f4ee, inset -4px 0 0 #fe2c55; }
+.heard-opt--friend { background: linear-gradient(100deg, #d4af37, #f1dfa4); color: #241b08; }
+.heard-opt--flyer { background: linear-gradient(100deg, #14413a, #1e5f54); }
+.heard-opt--other { background: linear-gradient(100deg, #4a3626, #6b4c30); }
+.heard-opt__dot { flex: none; width: 22px; height: 22px; margin-left: 1rem; border: 2px solid currentColor; border-radius: 50%; }
+.heard-opt[aria-pressed="true"] .heard-opt__dot { background: radial-gradient(circle, currentColor 0 5px, transparent 5.5px); }
+.heard-sheet__close { display: block; width: 100%; min-height: 46px; margin-top: .4rem; border: 0; background: none; color: var(--gold-light); font: 500 1rem/1 var(--font-body); cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) { .heard-sheet[open] { animation: heard-in .22s var(--ease); } @keyframes heard-in { from { opacity: 0; transform: translateY(18px); } } }

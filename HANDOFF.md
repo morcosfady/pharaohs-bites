@@ -591,3 +591,7 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 
 ## 2026-12-31: notes box only for delivery
 - Owner: the optional notes box (gate code, leave at door) is hidden when Pickup is chosen; delivery is unchanged. Text typed before switching to Pickup stays in the box but is not sent (order, WhatsApp message). `[data-instr]` in order.html, `applyFulfillment()` in main.js v174.
+
+## 2026-12-31: "How did you hear about us?" sheet, Google added
+- Owner: the phone's plain white list is replaced by a dark and gold sheet, each app in its own colour and a similar lettering style (free fonts cut to the needed letters: `assets/fonts/heard-*.woff2`; not the official logos). Google added under Facebook.
+- `heardSheet()` in main.js v175, styles at the end of pages.css v181. The `<select>` in order.html is still the source of the options and the value: add an option there, and a `.heard-opt--<first word>` colour. Browsers without `<dialog>` get the normal list.
