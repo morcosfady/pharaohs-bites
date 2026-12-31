@@ -1824,7 +1824,7 @@
     document.querySelectorAll("[data-sched-word-lc]").forEach(function (e) { e.textContent = pickup ? "pickup" : "delivery"; });
     var pa = $("[data-pickup-addr]");
     if (pa) { pa.hidden = !pickup || !C.pickupAddress; pa.innerHTML = '<b>Pickup address</b>' + esc(C.pickupAddress || ""); }
-    var il = $("[data-instr-label]"); if (il) il.textContent = pickup ? "Notes" : "Delivery instructions";
+    var ins = $("[data-instr]"); if (ins) ins.hidden = pickup;   /* gate code etc.: delivery only (owner, 2026-12-31) */
     var zb = $("[data-zones]"); if (zb && quoteCfg) zb.hidden = pickup;
     quote.key = "";   /* delivery and pickup are priced differently: ask again */
     renderTip();
@@ -2205,7 +2205,7 @@
     if (c.email) cust.push("✉️ " + c.email);
     cust.push(pickup ? "🛍️ *PICKUP* (no delivery)" : "🏠 " + [c.street, c.apt, c.city + ", " + c.state + " " + c.zip].filter(Boolean).join(", "));
     if (c.heard_from) cust.push("📝 _Heard about us: " + c.heard_from + "_");
-    if (c.instructions) cust.push("💬 _" + c.instructions + "_");
+    if (c.instructions && !pickup) cust.push("💬 _" + c.instructions + "_");
 
     var items = ["🛒 *ITEMS*"];
     order.items.forEach(function (l) {
@@ -2235,7 +2235,7 @@
     var out = ["*NEW PHARAOH'S BITES ORDER*"];
     if (order.orderNumber) out.push("Order No: *" + order.orderNumber + "*");
     out.push("", "*Name:* " + c.name, "*Phone:* " + c.phone, "*Address:* " + address);
-    if (c.instructions) out.push("*Instructions:* " + c.instructions.slice(0, 200));
+    if (c.instructions && c.fulfillment !== "pickup") out.push("*Instructions:* " + c.instructions.slice(0, 200));
     if (validDeliveryDate(c.requested_date) && win) out.push("*Delivery:* " + formatDeliveryDate(c.requested_date, true) + ", " + win.label);
     out.push("", "*Items*");
     order.items.forEach(function (l) { out.push(l.qty + " x " + l.name + " - " + money(l.lineTotal)); });
@@ -2275,7 +2275,7 @@
     var win = windowById(c.requested_window);
     var tag = win ? (c.fulfillment === "pickup" ? "Pickup" : "Delivery") + " window: " + win.label + " on " + formatDeliveryDate(c.requested_date) : "";
     var heard = c.heard_from ? "Heard about us: " + c.heard_from : "";
-    return [tag, heard, c.instructions].filter(Boolean).join(" | ").slice(0, 500);
+    return [tag, heard, c.fulfillment === "pickup" ? "" : c.instructions].filter(Boolean).join(" | ").slice(0, 500);
   }
 
   var lastDeliveryFee = null;

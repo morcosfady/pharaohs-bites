@@ -588,3 +588,6 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 - The owner sets each day in the Kitchen Calendar (1 tap blue, 2 red, 3 open). `main.js` reads `closed_days?select=day,kind` when the order page loads: `passcode` = royal blue, `closed` = red. Replaces the fixed dates of sections 37 and 39 (`DM_ONLY_DAYS` is now filled from the server; `SPECIAL_DAYS` removed).
 - Blue days ask for no time window and allow pickup, weekends too. The passcode is still `DM_CODE` in main.js and must equal `DAY_PASSCODE` in create-order (finance repo).
 - `main.js?v=171`, `config.js?v=119`. LIVE, checked at 400px.
+
+## 2026-12-31: notes box only for delivery
+- Owner: the optional notes box (gate code, leave at door) is hidden when Pickup is chosen; delivery is unchanged. Text typed before switching to Pickup stays in the box but is not sent (order, WhatsApp message). `[data-instr]` in order.html, `applyFulfillment()` in main.js v174.
