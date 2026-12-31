@@ -601,3 +601,6 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 - Sweets picture = owner's newer version without Basbousa (rebuilt from his screenshot, the PC copy still has Basbousa). "DALLAS' TEXAS" corrected to "DALLAS, TEXAS" on 3 pictures.
 - Owner approved after one sentence was removed ("We are a small family kitchen..."). SENT to 25 customers on Dec 31, about 11:50 CT, all accepted by the relay. Details and send log: finance repo docs/HANDOFF.md. The sender function is switched off.
 - Opt-out = reply STOP, handled by hand; leave those people out next time.
+
+## 2026-12-31: feteer meshaltet, goulash with nuts and round cake are taxed
+- The tax comes from the finance database (`products.tax_status`), nothing to change here except the note behind the "i" button in order.html. Details: finance repo docs/HANDOFF.md, same date.
