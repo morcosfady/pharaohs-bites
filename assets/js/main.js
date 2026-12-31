@@ -1778,39 +1778,40 @@
   /* "How did you hear about us?": a one-line dropdown (chips until Dec 22, 2026). The hidden field heard_from carries the answer, and stays
      empty (so checkout stays blocked) until a choice is made, for "Friend or family" until a name is typed,
      and for "Other" until the customer types where they heard about us. */
-  /* The phone's own white list cannot be styled, so a button opens our sheet instead. The <select> stays as the value (and as the
-     fallback where <dialog> is missing). Returns a function that repaints the button. */
-  function heardSheet(pick) {
-    var dlg = document.createElement("dialog");
-    if (typeof dlg.showModal !== "function") return function () {};
-    var label = pick.form && document.querySelector('label[for="' + pick.id + '"]');
-    var btn = document.createElement("button");
-    btn.type = "button"; btn.id = "co-heard-btn"; btn.className = "heard-btn"; btn.setAttribute("data-heard-btn", ""); btn.setAttribute("aria-haspopup", "dialog");
+  /* The phone's own white list cannot be styled, so a button drops our own small list right under itself (owner, 2026-12-31).
+     The <select> stays as the source of the options and the value. Returns a function that repaints the button. */
+  function heardMenu(pick) {
+    var field = pick.parentNode, label = document.querySelector('label[for="' + pick.id + '"]');
+    var btn = document.createElement("button"), menu = document.createElement("div"), key = function (v) { return v.toLowerCase().split(" ")[0]; };
+    btn.type = "button"; btn.id = "co-heard-btn"; btn.className = "heard-btn"; btn.setAttribute("data-heard-btn", "");
+    btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-controls", "heard-menu");
     if (label) label.setAttribute("for", btn.id);
     pick.hidden = true; pick.required = false;
-    pick.parentNode.insertBefore(btn, pick);
-    dlg.className = "heard-sheet"; dlg.setAttribute("aria-labelledby", "heard-sheet-title");
-    var key = function (v) { return v.toLowerCase().split(" ")[0]; };
-    var opts = Array.prototype.filter.call(pick.options, function (o) { return o.value; });
-    dlg.innerHTML = '<div class="heard-sheet__in"><p class="heard-sheet__title" id="heard-sheet-title">How did you hear about us?</p><div class="heard-sheet__list">' +
-      opts.map(function (o) { return '<button type="button" class="heard-opt heard-opt--' + key(o.value) + '" data-v="' + esc(o.value) + '" aria-pressed="false"><span class="heard-opt__name">' + esc(o.value) + '</span><span class="heard-opt__dot" aria-hidden="true"></span></button>'; }).join("") +
-      '</div><button type="button" class="heard-sheet__close" data-close>Close</button></div>';
-    document.body.appendChild(dlg);
+    menu.id = "heard-menu"; menu.className = "heard-menu"; menu.hidden = true;
+    menu.innerHTML = Array.prototype.filter.call(pick.options, function (o) { return o.value; }).map(function (o) {
+      return '<button type="button" class="heard-opt heard-opt--' + key(o.value) + '" data-v="' + esc(o.value) + '" aria-pressed="false"><span class="heard-name heard-name--' + key(o.value) + '">' + esc(o.value) + '</span><span class="heard-opt__dot" aria-hidden="true"></span></button>';
+    }).join("");
+    field.classList.add("heard-field");
+    field.insertBefore(btn, pick); field.insertBefore(menu, pick);
+    function show(on) {
+      menu.hidden = !on; btn.setAttribute("aria-expanded", String(on));
+      if (on) { try { menu.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (x) {} }
+    }
     function paint() {
       btn.innerHTML = pick.value ? '<span class="heard-name heard-name--' + key(pick.value) + '">' + esc(pick.value) + "</span>" : "Choose one";
       btn.classList.toggle("is-empty", !pick.value);
       if (pick.value) btn.removeAttribute("aria-invalid");
-      dlg.querySelectorAll(".heard-opt").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === pick.value)); });
+      menu.querySelectorAll(".heard-opt").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === pick.value)); });
     }
-    btn.addEventListener("click", function () { paint(); dlg.showModal(); document.documentElement.classList.add("heard-open"); });
-    dlg.addEventListener("close", function () { document.documentElement.classList.remove("heard-open"); });
-    dlg.addEventListener("click", function (e) {
-      var o = e.target.closest(".heard-opt");
-      if (!o) { if (e.target === dlg || e.target.closest("[data-close]")) dlg.close(); return; }
-      pick.value = o.getAttribute("data-v");
-      dlg.close();
+    btn.addEventListener("click", function () { show(menu.hidden); });
+    menu.addEventListener("click", function (e) {
+      var o = e.target.closest(".heard-opt"); if (!o) return;
+      pick.value = o.getAttribute("data-v"); show(false); btn.focus({ preventScroll: true });
       pick.dispatchEvent(new Event("change", { bubbles: true }));
     });
+    field.addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) { show(false); btn.focus(); } });
+    field.addEventListener("focusout", function (e) { if (e.relatedTarget && !field.contains(e.relatedTarget)) show(false); });
+    document.addEventListener("pointerdown", function (e) { if (!menu.hidden && !field.contains(e.target)) show(false); });
     paint();
     return paint;
   }
@@ -1828,7 +1829,7 @@
       if (!pick.value) { pick.value = ""; hidden.value = ""; }
     }
     pick.classList.toggle("is-empty", !pick.value);
-    var paint = heardSheet(pick);
+    var paint = heardMenu(pick);
     function sync() {
       paint();
       var choice = pick.value, friend = choice === "Friend or family";
