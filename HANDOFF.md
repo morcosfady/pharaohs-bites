@@ -596,8 +596,8 @@ Live after the push: the order page loads, `delivery-quote` config returns the z
 - Owner: the phone's plain white list is replaced by our own small dropdown that opens right under the field (a full-screen sheet was tried first; he wanted it smaller and not like a new page). Each app has its own colour and a similar lettering style (free fonts cut to the needed letters: `assets/fonts/heard-*.woff2`; not the official logos). Google added under Facebook.
 - `heardMenu()` in main.js v176, styles at the end of pages.css v182. The `<select>` in order.html is still the source of the options and the value: add an option there, and a `.heard-opt--<first word>` colour.
 
-## 2026-12-31: New Year 2027 email (TEST sent to the owner only)
+## 2026-12-31: New Year 2027 email (sent to customers)
 - Template `assets/email/2027/email.html` (`__NAME__` = first name) with 4 menu pictures and the logo, same folder. Links carry `utm_campaign=newyear2027`. Prices on the pictures match data.js. Do not delete the folder: sent emails load the pictures from it.
 - Sweets picture = owner's newer version without Basbousa (rebuilt from his screenshot, the PC copy still has Basbousa). "DALLAS' TEXAS" corrected to "DALLAS, TEXAS" on 3 pictures.
-- Supabase function `newyear-email` sends it through the Gmail relay. The recipient is fixed to the owner and it needs a one-off key, so it cannot reach customers. Relay limit is about 100 emails a day.
-- OPEN: owner approves the test, then send to the customers with a confirmed order in 2026 (39 orders, 25 different emails), one email each, own first name. Then delete the function. Opt-out = reply STOP, handled by hand.
+- Owner approved after one sentence was removed ("We are a small family kitchen..."). SENT to 25 customers on Dec 31, about 11:50 CT, all accepted by the relay. Details and send log: finance repo docs/HANDOFF.md. The sender function is switched off.
+- Opt-out = reply STOP, handled by hand; leave those people out next time.
